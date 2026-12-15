@@ -1,0 +1,32 @@
+# Publica a Área do Embaixador no Firebase Hosting (nibo-embaixadores.web.app)
+# sempre que a pasta embaixador/ muda na main. Sem chave secreta: o GitHub
+# prova pro Google que é este repositório (Workload Identity Federation).
+name: Publicar Área do Embaixador
+on:
+  push:
+    branches: [main]
+    paths: ['embaixador/**', '.github/workflows/publicar-embaixador.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: publicar-embaixador
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: embaixador
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/823001786597/locations/global/workloadIdentityPools/github/providers/github-repo
+          service_account: github-deploy@nibo-embaixadores.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Garante que o site existe
+        run: npx -y firebase-tools@13 hosting:sites:create nibo-embaixadores --project nibo-embaixadores --non-interactive || true
+      - name: Publica
+        run: npx -y firebase-tools@13 deploy --only hosting --project nibo-embaixadores --non-interactive
