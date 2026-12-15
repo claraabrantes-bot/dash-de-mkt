@@ -5203,8 +5203,11 @@ function EmbaixadorGestaoCard({
   const {
     salvarEmbaixador,
     indicacoes,
-    videos
+    videos,
+    verComoEmbaixador,
+    criarAcessoEmbaixador
   } = useApp();
+  const [criando, setCriando] = useState(false);
   const [aberto, setAberto] = useState(false);
   const [contratoUrl, setContratoUrl] = useState(e.contratoUrl || '');
   const [lpUrl, setLpUrl] = useState(e.lpUrl || '');
@@ -5301,7 +5304,18 @@ function EmbaixadorGestaoCard({
       textAlign: 'right',
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement("div", null, indMes, "/", METAS_MES.indicacoes, " indicações"), /*#__PURE__*/React.createElement("div", null, vidMes, "/", METAS_MES.videos, " vídeos")), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("div", null, indMes, "/", METAS_MES.indicacoes, " indicações"), /*#__PURE__*/React.createElement("div", null, vidMes, "/", METAS_MES.videos, " vídeos")), verComoEmbaixador && /*#__PURE__*/React.createElement("button", {
+    onClick: () => verComoEmbaixador(e.id),
+    style: {
+      padding: '8px 13px',
+      background: '#EAF3FD',
+      border: '1px solid #D6E6F8',
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.azul
+    }
+  }, "Ver como"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setAberto(!aberto),
     style: {
       padding: '8px 13px',
@@ -5386,7 +5400,13 @@ function EmbaixadorGestaoCard({
       color: '#0F6E56',
       marginBottom: 10
     }
-  }, "Salvo."), /*#__PURE__*/React.createElement("button", {
+  }, "Salvo."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 9,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
     onClick: salvar,
     style: {
       padding: '9px 16px',
@@ -5397,7 +5417,35 @@ function EmbaixadorGestaoCard({
       fontSize: 13,
       fontWeight: 600
     }
-  }, "Salvar")));
+  }, "Salvar"), !e.uid && criarAcessoEmbaixador && /*#__PURE__*/React.createElement("button", {
+    disabled: criando,
+    onClick: async () => {
+      setErro('');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setErro('Coloca o e-mail do embaixador antes de criar o acesso.');
+      setCriando(true);
+      const r = await criarAcessoEmbaixador({
+        nome: e.nome,
+        email: email.trim().toLowerCase(),
+        jornada: e.jornada,
+        docId: e.id
+      });
+      setCriando(false);
+      if (!r.ok) setErro(r.erro);else {
+        setOk(true);
+        setTimeout(() => setOk(false), 2500);
+      }
+    },
+    style: {
+      padding: '9px 16px',
+      background: '#1D9E75',
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600,
+      opacity: criando ? 0.7 : 1
+    }
+  }, criando ? 'Criando…' : 'Criar acesso e mandar e-mail'))));
 }
 function NovoEmbaixadorForm({
   onFechar
@@ -6599,6 +6647,105 @@ function InstalarApp({
 }
 
 /* ======================================================================
+   VER COMO EMBAIXADOR (só para o time)
+   Mostra a tela exata de um embaixador, com os dados dele. É prévia:
+   nada que se clica aqui é salvo. Serve também de versão de teste.
+   ====================================================================== */
+function PreviaEmbaixador({
+  e,
+  dados,
+  onSair
+}) {
+  const [aviso, setAviso] = useState('');
+  const avisar = () => {
+    setAviso('Prévia: nada foi salvo.');
+    setTimeout(() => setAviso(''), 2200);
+  };
+  const uid = e.uid || '__sem_login__';
+  const respostas = {};
+  (dados.respostasTodas || []).filter(r => r.uid === uid).forEach(r => {
+    respostas[r.comunicadoId] = r;
+  });
+  const naoSalva = async () => {
+    avisar();
+    return {
+      ok: true
+    };
+  };
+  const valor = {
+    user: {
+      name: e.nome
+    },
+    meuPortalEmbaixador: {
+      ...e,
+      fotoPulada: true
+    },
+    logout: onSair,
+    comunicados: dados.comunicados || [],
+    respostas,
+    indicacoes: (dados.indicacoes || []).filter(i => i.uid === uid),
+    videos: (dados.videos || []).filter(v => v.uid === uid),
+    meusEnviosFotos: [],
+    MAX_FILE: 700 * 1024,
+    responderComunicado: avisar,
+    registrarIndicacao: naoSalva,
+    enviarVideo: naoSalva,
+    marcarVideoPostado: avisar,
+    enviarFotoEmbaixador: naoSalva,
+    salvarFotoPerfilEmbaixador: naoSalva,
+    pularFotoPerfil: avisar,
+    gerarRoteiroComIA: null
+  };
+  return /*#__PURE__*/React.createElement(Ctx.Provider, {
+    value: valor
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 200,
+      background: NB.amarelo,
+      color: '#3d3500',
+      padding: '8px 16px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      flexWrap: 'wrap',
+      fontSize: 12.5,
+      fontWeight: 600,
+      boxShadow: '0 2px 8px rgba(0,0,0,0.12)'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      minWidth: 200
+    }
+  }, "Vendo como ", e.nome, ". É prévia: nada que você clicar aqui é salvo.", aviso ? ' ' + aviso : ''), /*#__PURE__*/React.createElement("button", {
+    onClick: onSair,
+    style: {
+      padding: '6px 12px',
+      background: NB.navy1,
+      border: 'none',
+      borderRadius: 8,
+      color: '#fff',
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, "Voltar pro painel")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      paddingTop: 40,
+      height: '100vh',
+      boxSizing: 'border-box'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: '100%'
+    }
+  }, /*#__PURE__*/React.createElement(EmbaixadorPortalView, null))));
+}
+
+/* ======================================================================
    APP DE VERDADE — Firebase (projeto nibo-embaixadores)
    #cadastro  → formulário público de embaixador novo
    sem login  → tela de entrada (embaixador: e-mail e senha; time: Google)
@@ -6625,6 +6772,20 @@ function useColecao(fazerConsulta, deps) {
       return;
     }
     return q.onSnapshot(s => setItens(s.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }))), e => {
+      console.error(e);
+      setItens([]);
+    });
+  }, deps);
+  return itens;
+}
+function useColecaoComEstado(fazerConsulta, deps) {
+  const [itens, setItens] = useState(undefined);
+  useEffect(() => {
+    setItens(undefined);
+    return fazerConsulta().onSnapshot(s => setItens(s.docs.map(d => ({
       id: d.id,
       ...d.data()
     }))), e => {
@@ -6936,7 +7097,8 @@ function AppEmbaixador({
   user
 }) {
   const uid = user.uid;
-  const portal = useDoc(db.collection('embaixadoresPortal').doc(uid), [uid]);
+  const perfis = useColecaoComEstado(() => db.collection('embaixadoresPortal').where('uid', '==', uid).limit(1), [uid]);
+  const portal = perfis === undefined ? undefined : perfis[0] || null;
   const comunicados = porData(useColecao(() => db.collection('embaixadoresComunicados'), [uid]));
   const respLista = useColecao(() => db.collection('embaixadoresRespostas').where('uid', '==', uid), [uid]);
   const indicacoes = useColecao(() => db.collection('embaixadoresIndicacoes').where('uid', '==', uid), [uid]);
@@ -7048,7 +7210,7 @@ function AppEmbaixador({
     },
     salvarFotoPerfilEmbaixador: async (id, foto) => {
       try {
-        await db.collection('embaixadoresPortal').doc(uid).update({
+        await db.collection('embaixadoresPortal').doc(portal.id).update({
           fotoPerfil: foto
         });
         return {
@@ -7063,7 +7225,7 @@ function AppEmbaixador({
     },
     pularFotoPerfil: async () => {
       try {
-        await db.collection('embaixadoresPortal').doc(uid).update({
+        await db.collection('embaixadoresPortal').doc(portal.id).update({
           fotoPulada: true
         });
       } catch (e) {}
@@ -7096,14 +7258,26 @@ function AppTime({
     jornada,
     lpUrl,
     fotoPerfil,
-    extra
+    extra,
+    docId
   }) => {
-    if (embaixadores.some(e => (e.email || '').toLowerCase() === email.toLowerCase())) return {
+    if (embaixadores.some(e => e.id !== docId && (e.email || '').toLowerCase() === email.toLowerCase())) return {
       ok: false,
       erro: 'Já existe um embaixador com esse e-mail.'
     };
     try {
       const uid = await criarLoginEmbaixador(email);
+      if (docId) {
+        await db.collection('embaixadoresPortal').doc(docId).update({
+          uid,
+          email,
+          acessoCriadoEm: agoraISO()
+        });
+        return {
+          ok: true,
+          uid
+        };
+      }
       const doc = {
         uid,
         nome,
@@ -7250,6 +7424,14 @@ function AppTime({
       }
     }
   };
+  const [previa, setPrevia] = useState(null);
+  valor.verComoEmbaixador = id => setPrevia(id);
+  const ePrevia = previa && embaixadores.find(e => e.id === previa);
+  if (ePrevia) return /*#__PURE__*/React.createElement(PreviaEmbaixador, {
+    e: ePrevia,
+    dados: valor,
+    onSair: () => setPrevia(null)
+  });
   return /*#__PURE__*/React.createElement(Ctx.Provider, {
     value: valor
   }, /*#__PURE__*/React.createElement(PainelTime, null));
