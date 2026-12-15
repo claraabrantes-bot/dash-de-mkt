@@ -728,23 +728,23 @@ const LP_EMBAIXADORES = {
   },
   'awantecont': {
     url: 'https://conteudo.nibo.com.br/embaixadores/weslly-awantecont',
-    img: ''
+    img: '[MODELO] Elementos para Imagens (600 x 600 px)-Oct-02-2026-02-07-51-1287-PM.png'
   },
   'carlos luvisetto': {
     url: 'https://conteudo.nibo.com.br/embaixadores/carlos-luvisetto',
-    img: ''
+    img: '[MODELO] Elementos para Imagens (600 x 600 px) (1)-Oct-19-2026-08-54-04-6427-PM.png'
   },
   'mauro juliani': {
     url: 'https://conteudo.nibo.com.br/embaixadores/mauro-juliani',
-    img: ''
+    img: '[MODELO] Elementos para Imagens (600 x 600 px)-Nov-10-2026-12-46-37-8368-PM.png'
   },
   'patrick pulcheira': {
     url: 'https://conteudo.nibo.com.br/embaixadores/contiaplus',
-    img: ''
+    img: '[MODELO] Elementos para Imagens (600 x 600 px) (10)-1.png'
   },
   'contia': {
     url: 'https://conteudo.nibo.com.br/embaixadores/contiaplus',
-    img: ''
+    img: '[MODELO] Elementos para Imagens (600 x 600 px) (10)-1.png'
   }
 };
 function lpEntradaDoEmbaixador(p) {
