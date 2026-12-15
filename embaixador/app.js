@@ -2153,7 +2153,7 @@ const FIREBASE_EMBAIXADORES = {
 };
 
 /* Endereço da Área do Embaixador que vai na mensagem do grupo. Conferir antes de publicar. */
-const LINK_PORTAL = 'https://claraabrantes-bot.github.io/dash-de-mkt/embaixador/';
+const LINK_PORTAL = 'https://nibo-embaixadores.web.app/';
 
 /* Envio automático pro grupo: o caminho é o mesmo número da Digisac que já manda os avisos
    de indicação. Um fluxo no n8n recebe a mensagem e dispara pela API da Digisac nos grupos
