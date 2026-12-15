@@ -1286,7 +1286,7 @@ function EmbaixadorPortalConteudo({
       fontSize: 13,
       color: NB.mut
     }
-  }, p.contratoUrl ? 'Disponível pra consulta' : 'Ainda não disponibilizado')), /*#__PURE__*/React.createElement("span", {
+  }, p.contratoUrl ? 'Disponível pra consulta' + (p.contratoAtualizadoEm ? ', atualizado em ' + fmtData(p.contratoAtualizadoEm) : '') : 'Ainda não disponibilizado')), /*#__PURE__*/React.createElement("span", {
     style: {
       display: 'flex',
       alignItems: 'center',
@@ -4814,7 +4814,7 @@ function PainelTime() {
       gap: 6,
       overflowX: 'auto'
     }
-  }, [['cadastros', 'Novos embaixadores', cadastros.filter(c => c.etapa !== 'ativo').length], ['comunicados', 'Comunicados', 0], ['videos', 'Validar vídeos', fila.length], ['respostas', 'Respostas', 0], ['embaixadores', 'Embaixadores', 0], ['indicacoes', 'Indicações', indicacoes.filter(i => i.status === 'recebida').length]].map(([k, t, n]) => /*#__PURE__*/React.createElement("button", {
+  }, [['cadastros', 'Novos embaixadores', cadastros.filter(c => c.etapa !== 'ativo').length], ['comunicados', 'Comunicados', 0], ['videos', 'Validar vídeos', fila.length], ['respostas', 'Respostas', 0], ['embaixadores', 'Embaixadores', 0], ['contratos', 'Contratos', 0], ['indicacoes', 'Indicações', indicacoes.filter(i => i.status === 'recebida').length]].map(([k, t, n]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     onClick: () => setAbaTime(k),
     style: {
@@ -5193,7 +5193,7 @@ function PainelTime() {
         }
       }, e.nome || 'Embaixador'), ' ', c.tipo === 'teste' ? r.resposta === 'aceito' ? 'topou participar' : 'preferiu ficar de fora' : '"' + r.resposta + '"'));
     })));
-  }))), abaTime === 'cadastros' && /*#__PURE__*/React.createElement(CadastrosGestao, null), abaTime === 'embaixadores' && /*#__PURE__*/React.createElement(EmbaixadoresGestao, null), abaTime === 'indicacoes' && /*#__PURE__*/React.createElement(IndicacoesGestao, null)));
+  }))), abaTime === 'cadastros' && /*#__PURE__*/React.createElement(CadastrosGestao, null), abaTime === 'embaixadores' && /*#__PURE__*/React.createElement(EmbaixadoresGestao, null), abaTime === 'contratos' && /*#__PURE__*/React.createElement(ContratosGestao, null), abaTime === 'indicacoes' && /*#__PURE__*/React.createElement(IndicacoesGestao, null)));
 }
 
 /* ---------- Gestão: embaixadores (contrato, LP, foto, acesso) ---------- */
@@ -5205,9 +5205,12 @@ function EmbaixadorGestaoCard({
     indicacoes,
     videos,
     verComoEmbaixador,
-    criarAcessoEmbaixador
+    criarAcessoEmbaixador,
+    excluirEmbaixador
   } = useApp();
   const [criando, setCriando] = useState(false);
+  const [confirmaExcluir, setConfirmaExcluir] = useState(false);
+  const encerrada = e.status === 'Finalizada';
   const [aberto, setAberto] = useState(false);
   const [contratoUrl, setContratoUrl] = useState(e.contratoUrl || '');
   const [lpUrl, setLpUrl] = useState(e.lpUrl || '');
@@ -5445,14 +5448,106 @@ function EmbaixadorGestaoCard({
       fontWeight: 600,
       opacity: criando ? 0.7 : 1
     }
-  }, criando ? 'Criando…' : 'Criar acesso e mandar e-mail'))));
+  }, criando ? 'Criando…' : 'Criar acesso e mandar e-mail')), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: '1px solid ' + NB.bd,
+      marginTop: 16,
+      paddingTop: 14,
+      display: 'flex',
+      gap: 9,
+      flexWrap: 'wrap',
+      alignItems: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: async () => {
+      await salvarEmbaixador(e.id, {
+        status: encerrada ? 'Ativa' : 'Finalizada',
+        ...(encerrada ? {} : {
+          encerradoEm: hojeISO()
+        })
+      });
+    },
+    style: {
+      padding: '8px 14px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.mut
+    }
+  }, encerrada ? 'Reativar parceria' : 'Encerrar parceria'), !confirmaExcluir ? /*#__PURE__*/React.createElement("button", {
+    onClick: () => setConfirmaExcluir(true),
+    style: {
+      padding: '8px 14px',
+      background: '#fff',
+      border: '1px solid #FBD5D5',
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: '#B4232A'
+    }
+  }, "Excluir embaixador") : /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      background: '#FEECEC',
+      border: '1px solid #FBD5D5',
+      borderRadius: 9,
+      padding: '8px 12px'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      color: '#7A1D22'
+    }
+  }, "Apaga o perfil de ", e.nome.split(' ')[0], " e corta o acesso. Não dá pra desfazer."), /*#__PURE__*/React.createElement("button", {
+    onClick: async () => {
+      const r = await excluirEmbaixador(e.id);
+      if (r && r.ok === false) {
+        setErro(r.erro);
+        setConfirmaExcluir(false);
+      }
+    },
+    style: {
+      padding: '6px 12px',
+      background: '#B4232A',
+      border: 'none',
+      borderRadius: 8,
+      color: '#fff',
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, "Excluir de vez"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setConfirmaExcluir(false),
+    style: {
+      padding: '6px 12px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 8,
+      color: NB.mut,
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, "Cancelar"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: NB.mut2,
+      marginTop: 8,
+      lineHeight: 1.5
+    }
+  }, "Encerrar guarda o histórico e corta o acesso ao portal. Excluir apaga o perfil; indicações e vídeos antigos ficam guardados.")));
 }
 function NovoEmbaixadorForm({
   onFechar
 }) {
   const {
-    criarAcessoEmbaixador
+    criarAcessoEmbaixador,
+    adicionarEmbaixador
   } = useApp();
+  const [comLogin, setComLogin] = useState(true);
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [jornada, setJornada] = useState('Contador');
@@ -5463,18 +5558,19 @@ function NovoEmbaixadorForm({
   const criar = async () => {
     setErro('');
     if (!nome.trim()) return setErro('Coloca o nome.');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setErro('E-mail inválido.');
+    if ((comLogin || email.trim()) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setErro(comLogin ? 'Pra criar o login, coloca um e-mail válido.' : 'E-mail inválido.');
     if (lpUrl && !/^https:\/\//.test(lpUrl.trim())) return setErro('O link da LP precisa começar com https://');
     setBusy(true);
-    const r = await criarAcessoEmbaixador({
+    const dados = {
       nome: nome.trim(),
       email: email.trim().toLowerCase(),
       jornada,
       lpUrl: lpUrl.trim()
-    });
+    };
+    const r = comLogin ? await criarAcessoEmbaixador(dados) : await adicionarEmbaixador(dados);
     setBusy(false);
     if (!r.ok) return setErro(r.erro);
-    setOk('Acesso criado. ' + nome.trim().split(' ')[0] + ' recebeu um e-mail pra criar a senha.');
+    setOk(comLogin ? 'Acesso criado. ' + nome.trim().split(' ')[0] + ' recebeu um e-mail pra criar a senha.' : nome.trim().split(' ')[0] + ' foi adicionado(a). Quando quiser, crie o acesso em Editar.');
     setNome('');
     setEmail('');
     setLpUrl('');
@@ -5491,14 +5587,14 @@ function NovoEmbaixadorForm({
       color: NB.txt,
       marginBottom: 4
     }
-  }, "Dar acesso a um embaixador"), /*#__PURE__*/React.createElement("p", {
+  }, "Adicionar embaixador"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12.5,
       color: NB.mut,
       marginBottom: 14,
       lineHeight: 1.5
     }
-  }, "Pra quem já é embaixador. Cria o login e manda pro e-mail dele um link pra criar a senha. A foto vem da LP."), /*#__PURE__*/React.createElement("div", {
+  }, "Pra quem já é embaixador. A foto vem da LP. Quem chega pelo cadastro público entra pela aba Novos embaixadores."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))',
@@ -5515,7 +5611,7 @@ function NovoEmbaixadorForm({
       fontSize: 13
     }
   })), /*#__PURE__*/React.createElement(Campo, {
-    rotulo: "E-mail dele"
+    rotulo: comLogin ? 'E-mail dele' : 'E-mail dele (opcional)'
   }, /*#__PURE__*/React.createElement("input", {
     value: email,
     onChange: x => setEmail(x.target.value),
@@ -5542,7 +5638,26 @@ function NovoEmbaixadorForm({
     valor: jornada,
     onChange: setJornada,
     opcoes: Object.keys(JORNADAS).map(k => [k, JORNADAS[k].t])
-  }))), erro && /*#__PURE__*/React.createElement("p", {
+  }))), /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 9,
+      fontSize: 13,
+      color: NB.txt,
+      marginBottom: 14,
+      cursor: 'pointer'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: comLogin,
+    onChange: x => setComLogin(x.target.checked),
+    style: {
+      width: 16,
+      height: 16,
+      accentColor: NB.navy1
+    }
+  }), "Já criar o login e mandar o e-mail pra ele criar a senha"), erro && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12.5,
       color: '#B4232A',
@@ -5572,7 +5687,7 @@ function NovoEmbaixadorForm({
       fontWeight: 600,
       opacity: busy ? 0.7 : 1
     }
-  }, busy ? 'Criando…' : 'Criar acesso'), /*#__PURE__*/React.createElement("button", {
+  }, busy ? 'Salvando…' : comLogin ? 'Adicionar e criar acesso' : 'Adicionar'), /*#__PURE__*/React.createElement("button", {
     onClick: onFechar,
     style: {
       padding: '10px 15px',
@@ -5613,10 +5728,10 @@ function EmbaixadoresGestao() {
       }
     }, /*#__PURE__*/React.createElement(IPlus, {
       s: 13
-    }), " Dar acesso")
+    }), " Adicionar embaixador")
   }, novo && /*#__PURE__*/React.createElement(NovoEmbaixadorForm, {
     onFechar: () => setNovo(false)
-  }), embaixadores.length === 0 && /*#__PURE__*/React.createElement(Vazio, null, "Nenhum embaixador com acesso ainda. Use \"Dar acesso\" ou a esteira de Novos embaixadores."), /*#__PURE__*/React.createElement("div", {
+  }), embaixadores.length === 0 && /*#__PURE__*/React.createElement(Vazio, null, "Nenhum embaixador com acesso ainda. Use \"Adicionar embaixador\" ou a esteira de Novos embaixadores."), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 14
     }
@@ -6746,6 +6861,246 @@ function PreviaEmbaixador({
 }
 
 /* ======================================================================
+   CONTRATOS (só o time)
+   Manual: link do PDF (Drive compartilhado só com o e-mail do embaixador).
+   Gerador: espaço reservado. Quando existir, ele grava no mesmo lugar
+   (contratoUrl + contratoOrigem:'gerador') e o embaixador vê igual.
+   ====================================================================== */
+function ContratoLinha({
+  e
+}) {
+  const {
+    salvarEmbaixador
+  } = useApp();
+  const [aberto, setAberto] = useState(false);
+  const [url, setUrl] = useState(e.contratoUrl || '');
+  const [erro, setErro] = useState('');
+  const [ok, setOk] = useState(false);
+  const salvar = async () => {
+    setErro('');
+    if (url && !/^https:\/\//.test(url.trim())) return setErro('O link precisa começar com https://');
+    const r = await salvarEmbaixador(e.id, {
+      contratoUrl: url.trim(),
+      contratoOrigem: url.trim() ? 'manual' : '',
+      contratoAtualizadoEm: url.trim() ? hojeISO() : ''
+    });
+    if (r && r.ok === false) return setErro(r.erro);
+    setOk(true);
+    setTimeout(() => setOk(false), 2000);
+    setAberto(false);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: '1px solid ' + NB.bdSoft,
+      padding: '12px 18px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement(AvatarEmbaixador, {
+    portal: e,
+    nome: e.nome,
+    size: 32
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 200px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: NB.txt
+    }
+  }, e.nome), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: NB.mut2
+    }
+  }, e.contratoUrl ? 'Contrato ' + (e.contratoOrigem === 'gerador' ? 'gerado' : 'cadastrado') + (e.contratoAtualizadoEm ? ' em ' + fmtData(e.contratoAtualizadoEm) : '') : 'Sem contrato')), e.contratoUrl ? /*#__PURE__*/React.createElement("a", {
+    href: urlSegura(e.contratoUrl),
+    target: "_blank",
+    rel: "noopener noreferrer",
+    style: {
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.azul,
+      textDecoration: 'none',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 5
+    }
+  }, "Abrir ", /*#__PURE__*/React.createElement(IExt, {
+    s: 11
+  })) : /*#__PURE__*/React.createElement(Tag, {
+    cor: "#8A5A00",
+    bg: "#FFF6D6"
+  }, "Pendente"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setAberto(!aberto),
+    style: {
+      padding: '7px 12px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.mut
+    }
+  }, aberto ? 'Fechar' : e.contratoUrl ? 'Trocar' : 'Cadastrar')), ok && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: '#0F6E56',
+      marginTop: 6
+    }
+  }, "Salvo. Já aparece pro embaixador."), aberto && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12,
+      display: 'flex',
+      gap: 8,
+      flexWrap: 'wrap',
+      alignItems: 'flex-start'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: url,
+    onChange: x => setUrl(x.target.value),
+    placeholder: "https://drive.google.com/… (link do PDF)",
+    style: {
+      ...inp,
+      flex: '1 1 280px',
+      width: 'auto',
+      padding: '9px 12px',
+      fontSize: 13
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: salvar,
+    style: {
+      padding: '9px 16px',
+      background: NB.navy1,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Salvar"), erro && /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: '100%',
+      fontSize: 12.5,
+      color: '#B4232A'
+    }
+  }, erro)));
+}
+function ContratosGestao() {
+  const {
+    embaixadores
+  } = useApp();
+  const [filtro, setFiltro] = useState('pendentes');
+  const ativos = embaixadores.filter(e => e.status !== 'Finalizada');
+  const lista = ativos.filter(e => filtro === 'todos' || (filtro === 'pendentes' ? !e.contratoUrl : !!e.contratoUrl));
+  const pend = ativos.filter(e => !e.contratoUrl).length;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 30
+    }
+  }, /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Gerador de contrato",
+    sub: "Gera o contrato a partir do modelo do Nibo e já manda pro perfil do embaixador."
+  }, /*#__PURE__*/React.createElement(Cartao, {
+    style: {
+      background: NB.col,
+      borderStyle: 'dashed'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 14,
+      alignItems: 'flex-start',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 42,
+      height: 42,
+      borderRadius: 11,
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      color: NB.mut2,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement(IFile, {
+    s: 18
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 280px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14.5,
+      fontWeight: 600,
+      color: NB.txt
+    }
+  }, "Em breve"), /*#__PURE__*/React.createElement(Tag, null, "Em definição")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: NB.mut,
+      lineHeight: 1.6,
+      margin: 0
+    }
+  }, "Aqui vai ficar o gerador: escolher o embaixador, preencher as condições da parceria e gerar o PDF. O contrato gerado entra no mesmo lugar do cadastro manual, então o embaixador vê do mesmo jeito. Enquanto isso, use o cadastro manual abaixo."))))), /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Cadastro manual",
+    sub: 'Cole o link do PDF do contrato. ' + (pend ? pend + (pend === 1 ? ' embaixador ativo sem contrato.' : ' embaixadores ativos sem contrato.') : 'Todos os ativos têm contrato.')
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: NB.mut,
+      background: '#FFF6D6',
+      border: '1px solid #F3E2A6',
+      borderRadius: 10,
+      padding: '10px 14px',
+      marginBottom: 14,
+      lineHeight: 1.55
+    }
+  }, "No Drive, compartilhe o PDF só com o e-mail do embaixador. Nunca como \"qualquer pessoa com o link\": o contrato tem dados pessoais."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement(Chips, {
+    valor: filtro,
+    onChange: setFiltro,
+    opcoes: [['pendentes', 'Sem contrato'], ['com', 'Com contrato'], ['todos', 'Todos']]
+  })), lista.length === 0 ? /*#__PURE__*/React.createElement(Vazio, null, filtro === 'pendentes' ? 'Nenhum embaixador ativo sem contrato.' : 'Ninguém aqui.') : /*#__PURE__*/React.createElement(Cartao, {
+    pad: "0",
+    style: {
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: -1
+    }
+  }, lista.map(e => /*#__PURE__*/React.createElement(ContratoLinha, {
+    key: e.id,
+    e: e
+  }))))));
+}
+
+/* ======================================================================
    APP DE VERDADE — Firebase (projeto nibo-embaixadores)
    #cadastro  → formulário público de embaixador novo
    sem login  → tela de entrada (embaixador: e-mail e senha; time: Google)
@@ -7115,6 +7470,11 @@ function AppEmbaixador({
     texto: "Sua conta existe, mas o perfil de embaixador ainda não foi ligado a ela. Fala com a equipe de Marketing do Nibo.",
     onSair: logout
   });
+  if (portal.status === 'Finalizada') return /*#__PURE__*/React.createElement(Aviso, {
+    titulo: "Parceria encerrada",
+    texto: "Sua parceria como embaixador(a) Nibo foi encerrada, então o acesso à área não está mais disponível. Dúvidas: marketingteam@nibo.com.",
+    onSair: logout
+  });
   const valor = {
     user: {
       name: portal.nome,
@@ -7378,6 +7738,50 @@ function AppTime({
       }
     },
     criarAcessoEmbaixador,
+    adicionarEmbaixador: async ({
+      nome,
+      email,
+      jornada,
+      lpUrl
+    }) => {
+      if (email && embaixadores.some(e => (e.email || '').toLowerCase() === email.toLowerCase())) return {
+        ok: false,
+        erro: 'Já existe um embaixador com esse e-mail.'
+      };
+      const doc = {
+        nome,
+        jornada: jornada || '',
+        status: 'Ativa',
+        criadoEm: agoraISO(),
+        origem: 'painel'
+      };
+      if (email) doc.email = email;
+      if (lpUrl) doc.lpUrl = lpUrl;
+      try {
+        await db.collection('embaixadoresPortal').add(doc);
+        return {
+          ok: true
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          erro: erroMsg(e)
+        };
+      }
+    },
+    excluirEmbaixador: async id => {
+      try {
+        await db.collection('embaixadoresPortal').doc(id).delete();
+        return {
+          ok: true
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          erro: erroMsg(e)
+        };
+      }
+    },
     avancarCadastro: async (id, extra) => {
       const c0 = cadastros.find(x => x.id === id);
       if (!c0) return {
