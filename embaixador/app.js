@@ -1907,6 +1907,7 @@ function EmbaixadorPortalHero({
   const iniciais = (nome || '').split(/\s+/).filter(Boolean).map(s => s[0]).slice(0, 2).join('').toUpperCase();
   const foto = fotoDoEmbaixador(p);
   return /*#__PURE__*/React.createElement("div", {
+    className: "nb-hero",
     style: {
       background: 'linear-gradient(120deg,#0A1B3D 0%, #0F2A5C 40%, #0C3D82 70%, #0055A7 100%)',
       padding: '48px 24px 56px'
@@ -1952,6 +1953,7 @@ function EmbaixadorPortalHero({
       maxWidth: 420
     }
   }, "Campanhas, roteiros prontos, suas metas, indicações e materiais, tudo em um só lugar.")), /*#__PURE__*/React.createElement("div", {
+    className: "nb-hero-foto",
     style: {
       position: 'relative',
       width: 130,
@@ -4765,6 +4767,7 @@ function EmbaixadorPortalView() {
       background: NB.bg
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "nb-topo",
     style: {
       background: '#fff',
       borderBottom: '1px solid ' + NB.bd,
@@ -4836,6 +4839,7 @@ function EmbaixadorPortalView() {
     const ativa = aba === k;
     return /*#__PURE__*/React.createElement("button", {
       key: k,
+      className: "nb-aba",
       onClick: () => irPara(k),
       style: {
         display: 'inline-flex',
@@ -5042,6 +5046,7 @@ function PainelTime() {
       background: NB.bg
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "nb-topo",
     style: {
       background: '#fff',
       borderBottom: '1px solid ' + NB.bd,
@@ -5063,12 +5068,12 @@ function PainelTime() {
       fontWeight: 700,
       color: NB.navy1
     }
-  }, "Embaixadores · Painel do time"), /*#__PURE__*/React.createElement("div", {
+  }, "Painel do time"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 12,
       color: NB.mut
     }
-  }, user && user.email ? user.email : 'Comunicados, validação de vídeos e respostas')), verComoEmbaixador && embaixadores && embaixadores.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, user && user.email ? user.email : 'Embaixadores, comunicação e resultados')), verComoEmbaixador && embaixadores && embaixadores.length > 0 && /*#__PURE__*/React.createElement("button", {
     onClick: () => verComoEmbaixador((embaixadores.find(e => e.status !== 'Finalizada') || embaixadores[0]).id),
     style: {
       display: 'inline-flex',
@@ -5085,7 +5090,11 @@ function PainelTime() {
     }
   }, /*#__PURE__*/React.createElement(IUsers, {
     s: 14
-  }), " Ver como embaixador"), logout && /*#__PURE__*/React.createElement("button", {
+  }), " ", /*#__PURE__*/React.createElement("span", {
+    className: "nb-so-desktop"
+  }, "Ver como embaixador"), /*#__PURE__*/React.createElement("span", {
+    className: "nb-so-celular"
+  }, "Ver como")), logout && /*#__PURE__*/React.createElement("button", {
     onClick: logout,
     title: "Sair",
     style: {
@@ -5118,6 +5127,7 @@ function PainelTime() {
     const ativo = g.subs.some(([k]) => k === abaTime);
     return /*#__PURE__*/React.createElement("button", {
       key: g.id,
+      className: "nb-aba",
       onClick: () => setAbaTime(g.subs[0][0]),
       style: {
         display: 'inline-flex',
