@@ -771,7 +771,7 @@ function lpImagemDoEmbaixador(p) {
    Assim ninguém do time precisa subir foto na mão. */
 function fotoDoEmbaixador(p) {
   if (!p) return '';
-  return p.fotoPerfil || p.foto || lpImagemDoEmbaixador(p) || '';
+  return imgSegura(p.fotoPerfil) || imgSegura(p.foto) || imgSegura(lpImagemDoEmbaixador(p)) || '';
 }
 
 /* Cartão de prévia da página de indicação: mídia da própria página,
@@ -1494,7 +1494,7 @@ function EnvioFotosEmbaixador() {
       border: '1px solid ' + NB.bd
     }
   }, /*#__PURE__*/React.createElement("img", {
-    src: f.foto,
+    src: imgSegura(f.foto),
     alt: "",
     style: {
       width: '100%',
@@ -2176,6 +2176,8 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 const nomeMesAtual = () => MESES[new Date().getMonth()];
 /* Só deixa abrir link http/https. Impede link do tipo javascript: vindo de formulário. */
 const urlSegura = u => /^https?:\/\//i.test((u || '').trim()) ? u.trim() : '#';
+/* Imagem só pode ser foto embutida (data:image) ou link https. Nunca outro esquema. */
+const imgSegura = u => typeof u === 'string' && (/^data:image\/(jpeg|png|webp);base64,/.test(u) || /^https:\/\//i.test(u)) ? u : '';
 const slug = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 async function copiarTexto(t) {
   try {
@@ -6469,8 +6471,8 @@ function CadastroCard({
       alignItems: 'center',
       flexWrap: 'wrap'
     }
-  }, /*#__PURE__*/React.createElement("img", {
-    src: c.foto,
+  }, imgSegura(c.foto) ? /*#__PURE__*/React.createElement("img", {
+    src: imgSegura(c.foto),
     alt: "",
     style: {
       width: 52,
@@ -6479,6 +6481,9 @@ function CadastroCard({
       objectFit: 'cover',
       flexShrink: 0
     }
+  }) : /*#__PURE__*/React.createElement(AvatarEmbaixador, {
+    nome: c.nome,
+    size: 52
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: '1 1 220px',
@@ -6610,7 +6615,7 @@ function CadastroCard({
   }, /*#__PURE__*/React.createElement(BotaoCopiar, {
     texto: textosLP,
     rotulo: "Copiar textos da LP"
-  }), c.foto && /*#__PURE__*/React.createElement("a", {
+  }), /^data:image\//.test(c.foto || '') && /*#__PURE__*/React.createElement("a", {
     href: c.foto,
     download: 'foto-' + lp.slug + '.jpg',
     style: {
@@ -8235,7 +8240,12 @@ const auth = firebase.auth();
 auth.languageCode = 'pt';
 const db = firebase.firestore();
 const agoraISO = () => new Date().toISOString();
-const ehDoTime = u => !!u && u.emailVerified === true && /@nibo\.com\.br$/i.test(u.email || '');
+/* Só estas contas entram na Área do Marketing. A mesma lista está nas regras do banco,
+   que é quem de fato protege os dados. Pra incluir alguém, muda nos DOIS lugares. */
+const TIME_EMAILS = ['clara.abrantes@nibo.com.br', 'mariana.araujo@nibo.com.br', 'jessica.goncalves@nibo.com.br', 'vivian.santos@nibo.com.br'];
+const ehGoogle = u => !!u && u.providerData.some(p => p.providerId === 'google.com');
+const ehDoTime = u => ehGoogle(u) && u.emailVerified === true && TIME_EMAILS.includes((u.email || '').toLowerCase());
+const fotoDataOk = f => typeof f === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(f);
 const Ctx = createContext(null);
 const useApp = () => useContext(Ctx);
 const MAX_FILE = 700 * 1024;
@@ -8679,6 +8689,10 @@ function AppEmbaixador({
       }
     },
     enviarFotoEmbaixador: async foto => {
+      if (!fotoDataOk(foto)) return {
+        ok: false,
+        erro: 'Formato de imagem não aceito.'
+      };
       try {
         await db.collection('embaixadoresFotos').add({
           uid,
@@ -8697,8 +8711,10 @@ function AppEmbaixador({
     },
     salvarFotoPerfilEmbaixador: async (id, foto) => {
       try {
-        await db.collection('embaixadoresPortal').doc(portal.id).update({
+        if (fotoDataOk(foto)) await db.collection('embaixadoresPortal').doc(portal.id).update({
           fotoPerfil: foto
+        });else await db.collection('embaixadoresPortal').doc(portal.id).update({
+          fotoPulada: true
         });
         return {
           ok: true
@@ -8828,6 +8844,12 @@ function AppTime({
     };
     try {
       const uid = await criarLoginEmbaixador(email);
+      const perfilId = docId || uid;
+      await db.collection('embaixadoresAcesso').doc(uid).set({
+        embaixadorId: perfilId,
+        criadoEm: agoraISO(),
+        criadoPor: user.email
+      });
       if (docId) {
         await db.collection('embaixadoresPortal').doc(docId).update({
           uid,
@@ -8849,7 +8871,7 @@ function AppTime({
         senhaTrocada: false
       };
       if (lpUrl) doc.lpUrl = lpUrl;
-      if (fotoPerfil) doc.fotoPerfil = fotoPerfil;
+      if (fotoDataOk(fotoPerfil)) doc.fotoPerfil = fotoPerfil;
       Object.assign(doc, extra || {});
       await db.collection('embaixadoresPortal').doc(uid).set(doc);
       return {
@@ -8992,15 +9014,23 @@ function AppTime({
       Object.keys(patch).forEach(k => {
         if (patch[k] !== undefined) limpo[k] = patch[k];
       });
+      const e = embaixadores.find(x => x.id === id);
       try {
         await db.collection('embaixadoresPortal').doc(id).update(limpo);
+        // Encerrar parceria corta o acesso no banco na hora; reativar devolve.
+        if (e && e.uid && limpo.status === 'Finalizada') await db.collection('embaixadoresAcesso').doc(e.uid).delete();
+        if (e && e.uid && limpo.status === 'Ativa') await db.collection('embaixadoresAcesso').doc(e.uid).set({
+          embaixadorId: id,
+          criadoEm: agoraISO(),
+          criadoPor: user.email
+        });
         return {
           ok: true
         };
-      } catch (e) {
+      } catch (err) {
         return {
           ok: false,
-          erro: erroMsg(e)
+          erro: erroMsg(err)
         };
       }
     },
@@ -9037,15 +9067,17 @@ function AppTime({
       }
     },
     excluirEmbaixador: async id => {
+      const e = embaixadores.find(x => x.id === id);
       try {
+        if (e && e.uid) await db.collection('embaixadoresAcesso').doc(e.uid).delete();
         await db.collection('embaixadoresPortal').doc(id).delete();
         return {
           ok: true
         };
-      } catch (e) {
+      } catch (err) {
         return {
           ok: false,
-          erro: erroMsg(e)
+          erro: erroMsg(err)
         };
       }
     },
@@ -9165,18 +9197,12 @@ function App() {
   if (estado.carregando) return /*#__PURE__*/React.createElement(Carregando, null);
   if (!estado.user) return /*#__PURE__*/React.createElement(TelaEntrada, null);
   const u = estado.user;
-  if (/@nibo\.com\.br$/i.test(u.email || '') && u.providerData.some(p => p.providerId === 'google.com')) {
-    return ehDoTime(u) ? /*#__PURE__*/React.createElement(AppTime, {
-      user: u
-    }) : /*#__PURE__*/React.createElement(Aviso, {
-      titulo: "Conta sem acesso",
-      texto: "Essa conta do Google não foi verificada.",
-      onSair: () => auth.signOut()
-    });
-  }
-  if (u.providerData.some(p => p.providerId === 'google.com')) return /*#__PURE__*/React.createElement(Aviso, {
+  if (ehDoTime(u)) return /*#__PURE__*/React.createElement(AppTime, {
+    user: u
+  });
+  if (ehGoogle(u)) return /*#__PURE__*/React.createElement(Aviso, {
     titulo: "Conta sem acesso",
-    texto: "A Área do Marketing é só pra contas @nibo.com.br. Embaixador entra com e-mail e senha.",
+    texto: "A Área do Marketing é liberada só pra algumas contas do time. Se você precisa de acesso, fala com a Clara. Embaixador entra com e-mail e senha.",
     onSair: () => auth.signOut()
   });
   return /*#__PURE__*/React.createElement(AppEmbaixador, {
