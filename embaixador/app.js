@@ -2125,7 +2125,7 @@ function CentralDuvidasEmbaixador() {
    ÁREA DO EMBAIXADOR, VERSÃO 2
    Abas: Início (metas), Comunicados (campanhas, testes de produto e
    pedidos de feedback), Roteiros (gerador AIDA), Meus vídeos (envio e
-   validação), Indicações, Materiais e contrato, Dúvidas.
+   validação), Indicações, Materiais (com o contrato), Dúvidas.
    E o Painel do time, onde Clara e Roberta publicam comunicados, montam a
    mensagem do grupo de WhatsApp e validam os vídeos.
 
@@ -2484,6 +2484,210 @@ function MetaCard({
     }
   }, bateu ? 'Meta do mês batida. Obrigado!' : rodape));
 }
+function RegistrarVideoPostado() {
+  const {
+    videos,
+    registrarVideoPostado
+  } = useApp();
+  const [aberto, setAberto] = useState(false);
+  const [link, setLink] = useState('');
+  const [titulo, setTitulo] = useState('');
+  const [ideiaPropria, setIdeiaPropria] = useState(false);
+  const [erro, setErro] = useState('');
+  const [ok, setOk] = useState(false);
+  if (!registrarVideoPostado) return null;
+  const doMes = videos.filter(v => doMesAtual(v.criadoEm) && (v.status === 'postado' || v.status === 'aprovado'));
+  const salvar = async () => {
+    setErro('');
+    if (!/^https:\/\//i.test(link.trim())) return setErro('Cola o link do post (Instagram, LinkedIn, TikTok…). Começa com https://');
+    const r = await registrarVideoPostado({
+      linkPost: link.trim(),
+      titulo: titulo.trim() || 'Vídeo',
+      ideiaPropria
+    });
+    if (r && r.ok === false) return setErro(r.erro);
+    setLink('');
+    setTitulo('');
+    setIdeiaPropria(false);
+    setAberto(false);
+    setOk(true);
+    setTimeout(() => setOk(false), 3000);
+  };
+  return /*#__PURE__*/React.createElement(Cartao, {
+    pad: "16px 18px"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 220px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 600,
+      color: NB.txt
+    }
+  }, "Postou um vídeo?"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: NB.mut
+    }
+  }, "Cola o link do post aqui pra contar na sua meta do mês.")), !aberto && /*#__PURE__*/React.createElement("button", {
+    onClick: () => setAberto(true),
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 6,
+      padding: '9px 15px',
+      background: NB.azul,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 12.5,
+      fontWeight: 600
+    }
+  }, /*#__PURE__*/React.createElement(IPlus, {
+    s: 13
+  }), " Registrar vídeo")), ok && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#0F6E56',
+      marginTop: 10
+    }
+  }, "Registrado! Já contou na sua meta."), aberto && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
+      gap: '0 14px'
+    }
+  }, /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Link do post"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: link,
+    onChange: e => setLink(e.target.value),
+    placeholder: "https://www.instagram.com/reel/…",
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  })), /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Tema (opcional)"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: titulo,
+    onChange: e => setTitulo(e.target.value),
+    placeholder: "Ex.: Radar e-CAC na segunda",
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  }))), /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 9,
+      fontSize: 13,
+      color: NB.txt,
+      marginBottom: 14,
+      cursor: 'pointer'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: ideiaPropria,
+    onChange: e => setIdeiaPropria(e.target.checked),
+    style: {
+      width: 16,
+      height: 16,
+      accentColor: NB.pink
+    }
+  }), "A ideia desse vídeo foi minha"), erro && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#B4232A',
+      marginBottom: 10
+    }
+  }, erro), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: salvar,
+    style: {
+      padding: '10px 16px',
+      background: NB.azul,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Registrar"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setAberto(false),
+    style: {
+      padding: '10px 15px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 9,
+      color: NB.mut,
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Cancelar"))), doMes.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      borderTop: '1px solid ' + NB.bdSoft,
+      paddingTop: 12,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 6
+    }
+  }, doMes.map(v => /*#__PURE__*/React.createElement("div", {
+    key: v.id,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      fontSize: 12.5,
+      color: NB.mut,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement(ICheck, {
+    s: 12
+  }), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: NB.txt,
+      fontWeight: 600
+    }
+  }, v.titulo), " · ", fmtData(v.criadoEm), v.ideiaPropria && /*#__PURE__*/React.createElement(Tag, {
+    cor: NB.pink,
+    bg: "#FFF0F8"
+  }, "Ideia sua"), v.linkPost && /*#__PURE__*/React.createElement("a", {
+    href: urlSegura(v.linkPost),
+    target: "_blank",
+    rel: "noopener noreferrer",
+    style: {
+      color: NB.azul,
+      textDecoration: 'none',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4
+    }
+  }, "ver post ", /*#__PURE__*/React.createElement(IExt, {
+    s: 10
+  }))))));
+}
 function MetasDoMes({
   setAba
 }) {
@@ -2514,11 +2718,11 @@ function MetasDoMes({
     icone: /*#__PURE__*/React.createElement(IVideo, {
       s: 16
     }),
-    titulo: 'Vídeos aprovados em ' + nomeMesAtual(),
+    titulo: 'Vídeos postados em ' + nomeMesAtual(),
     atual: vidMes,
     meta: METAS_MES.videos,
     cor: NB.azul,
-    rodape: 'Faltam ' + faltaVid + (faltaVid === 1 ? ' vídeo' : ' vídeos') + '. Que tal montar um roteiro agora?'
+    rodape: 'Faltam ' + faltaVid + (faltaVid === 1 ? ' vídeo' : ' vídeos') + '. Postou? Registra logo abaixo.'
   }));
 }
 
@@ -2601,7 +2805,7 @@ function InicioTab({
       flexDirection: 'column',
       gap: 30
     }
-  }, /*#__PURE__*/React.createElement(MetasDoMes, null), /*#__PURE__*/React.createElement(InstalarApp, null), /*#__PURE__*/React.createElement(Secao, {
+  }, /*#__PURE__*/React.createElement(MetasDoMes, null), /*#__PURE__*/React.createElement(RegistrarVideoPostado, null), /*#__PURE__*/React.createElement(InstalarApp, null), /*#__PURE__*/React.createElement(Secao, {
     titulo: "O que fazer agora",
     sub: "Atalhos pro que mais aparece no dia a dia."
   }, /*#__PURE__*/React.createElement("div", {
@@ -2622,9 +2826,11 @@ function InicioTab({
     icone: /*#__PURE__*/React.createElement(IVideo, {
       s: 17
     }),
-    titulo: "Mandar vídeo pra validar",
-    sub: "A gente revisa e avisa se pode postar.",
-    onClick: () => irPara('videos')
+    titulo: "Ideias de vídeo",
+    sub: "Campanhas no ar e formatos que funcionam.",
+    onClick: () => irPara('roteiros', {
+      sub: 'ideias'
+    })
   }), /*#__PURE__*/React.createElement(AtalhoCard, {
     icone: /*#__PURE__*/React.createElement(IUsers, {
       s: 17
@@ -3183,7 +3389,7 @@ const PRODUTOS_ROTEIRO = {
   },
   'Nibo (geral)': {
     publico: 'Contador',
-    dor: 'fazer na mão tarefa repetida que um sistema faria por você',
+    dor: 'fazer na mão tarefa repetida que um sistema já faz sozinho',
     cena: 'Você olha a sua semana e percebe que metade do tempo foi em tarefa operacional, não em atender cliente',
     solucao: 'Eu uso o Nibo no meu escritório justamente pra tirar esse operacional das minhas costas',
     resultado: 'sobra tempo pra fazer o que dá dinheiro: atender e consultar',
@@ -3197,18 +3403,23 @@ const TEMPOS = {
   reels60: ['0 a 3s', '3 a 15s', '15 a 35s', '35 a 50s', '50 a 60s'],
   stories: ['Tela 1', 'Tela 1', 'Tela 2', 'Tela 3', 'Tela 4']
 };
-function ganchosPara(b, angulo, ideia) {
-  const pub = b.publico;
+
+/* Regra de ouro: o gancho SEMPRE chama o público pelo nome, logo na primeira palavra.
+   Se o contador não se reconhece no primeiro segundo, ele passa o vídeo. */
+const PUBLICOS = ['Contador', 'Dono de escritório contábil', 'Você que faz BPO financeiro'];
+const minusc = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+function ganchosPara(b, angulo, ideia, publico) {
+  const pub = publico || b.publico;
   const base = {
-    dor: [pub + ', quantas vezes essa semana você teve que ' + b.dor + '?', 'Se você ainda tem que ' + b.dor + ', esse vídeo é pra você.', 'Me fala se isso não acontece aí no seu escritório.'],
-    antes: ['Antes eu tinha que ' + b.dor + '. Hoje não mais.', 'Meu escritório antes e depois de parar de ' + b.dor + '.', pub + ', olha a diferença que isso fez na minha rotina.'],
-    erro: ['O erro que mais vejo em escritório contábil: continuar tendo que ' + b.dor + '.', pub + ', se você faz isso, para agora.', 'Ninguém fala disso, mas ' + b.dor + ' custa caro pro escritório.'],
-    experiencia: ['Vou te contar o que mudou no meu escritório quando eu parei de ' + b.dor + '.', 'Uso o Nibo há um tempo e vou ser sincero(a) com você, ' + pub.toLowerCase() + '.', 'A pergunta que mais me fazem: como você dá conta de tudo?']
+    dor: [pub + ', quantas vezes essa semana você teve que ' + b.dor + '?', pub + ', se você ainda precisa ' + b.dor + ', esse vídeo é pra você.', pub + ', me fala se isso não acontece aí no seu escritório.'],
+    antes: [pub + ', eu também tinha que ' + b.dor + '. Hoje não tenho mais.', pub + ', olha como era meu escritório antes de parar de ' + b.dor + '.', pub + ', olha a diferença que isso fez na minha rotina.'],
+    erro: [pub + ', o erro que mais vejo: continuar tendo que ' + b.dor + '.', pub + ', se você ainda precisa ' + b.dor + ', para agora.', pub + ', ninguém fala disso, mas ' + b.dor + ' custa caro pro escritório.'],
+    experiencia: [pub + ', vou te contar o que mudou quando eu parei de ' + b.dor + '.', pub + ', uso o Nibo no meu escritório e vou ser sincero(a) com você.', pub + ', a pergunta que mais me fazem é: como você dá conta de tudo?']
   };
   if (angulo === 'ideia') {
-    const t = (ideia || '').trim();
-    if (!t) return ['Escreve sua ideia ali em cima que eu monto os ganchos em cima dela.'];
-    return [t.replace(/[.!]+$/, '') + '. Deixa eu te contar.', pub + ', aconteceu uma coisa aqui que você precisa saber.', 'Isso aqui virou uma das coisas que mais me perguntam: ' + t.replace(/[.!]+$/, '').toLowerCase() + '.'];
+    const t = (ideia || '').trim().replace(/[.!]+$/, '');
+    if (!t) return [pub + ', escreve sua ideia ali em cima que eu monto o gancho em cima dela.'];
+    return [pub + ', ' + minusc(t) + '. Deixa eu te contar.', pub + ', aconteceu uma coisa aqui que você precisa saber.', pub + ', deixa eu te contar o que aconteceu aqui no escritório essa semana.'];
   }
   return base[angulo] || base.dor;
 }
@@ -3218,17 +3429,19 @@ function montarRoteiro({
   formato,
   ideia,
   campanha,
-  lp
+  lp,
+  publico
 }) {
   const b = PRODUTOS_ROTEIRO[produto] || PRODUTOS_ROTEIRO['Nibo (geral)'];
   const tm = TEMPOS[formato] || TEMPOS.reels30;
-  const ganchos = ganchosPara(b, angulo, ideia);
+  const pub = publico || b.publico;
+  const ganchos = ganchosPara(b, angulo, ideia, pub);
   const ideiaTxt = (ideia || '').trim();
   const curto = formato === 'reels30' || formato === 'stories';
   const atencao = angulo === 'ideia' && ideiaTxt ? 'Conta a situação com as suas palavras: ' + ideiaTxt.replace(/[.!]+$/, '') + '. Puxa pro dia a dia: ' + b.cena.charAt(0).toLowerCase() + b.cena.slice(1) + '.' : angulo === 'antes' ? 'Mostra como era antes: ' + b.cena.charAt(0).toLowerCase() + b.cena.slice(1) + '.' : b.cena + '.';
   const interesse = b.solucao + '.' + (curto ? '' : ' Explica em uma ou duas frases como funciona na prática, sem termo técnico.');
   const desejo = angulo === 'experiencia' || angulo === 'antes' ? 'No meu escritório, o resultado foi esse: ' + b.resultado + '.' + (curto ? '' : ' Se tiver um número seu (tempo, clientes, horas), fala aqui. Número real convence mais.') : 'Resultado: ' + b.resultado + '.' + (curto ? '' : ' Fala de você: o que mudou na sua rotina.');
-  const acao = (campanha ? 'Tá rolando uma condição especial agora. ' : '') + 'Quem entra pelo meu link ganha uma condição exclusiva. O link tá na bio' + (formato === 'stories' ? ', ou é só clicar aqui no link deste story.' : ' e nos comentários.');
+  const acao = pub + ', ' + (campanha ? 'tá rolando uma condição especial agora. ' : '') + (campanha ? 'O link com condição exclusiva pra quem vem por mim' : 'o link com condição exclusiva pra quem vem por mim') + ' tá na bio' + (formato === 'stories' ? ', ou é só clicar aqui no link deste story.' : ' e nos comentários.');
   const secoes = [{
     k: 'G',
     nome: 'Gancho',
@@ -3266,7 +3479,7 @@ function montarRoteiro({
     secoes,
     legenda,
     produto,
-    publico: b.publico
+    publico: pub
   };
 }
 function roteiroEmTexto(r, formatoNome) {
@@ -3279,18 +3492,21 @@ const COR_SECAO = {
   D: '#1D9E75',
   A2: NB.navy1
 };
-function RoteirosTab({
+function GeradorRoteiro({
   p,
   preset
 }) {
   const {
-    gerarRoteiroComIA
+    gerarRoteiroComIA,
+    salvarRoteiro
   } = useApp();
+  const [salvo, setSalvo] = useState(false);
   const produtos = Object.keys(PRODUTOS_ROTEIRO);
   const [produto, setProduto] = useState(preset && preset.produto && PRODUTOS_ROTEIRO[preset.produto] ? preset.produto : produtos[0]);
   const [angulo, setAngulo] = useState(preset && preset.angulo || 'dor');
   const [formato, setFormato] = useState('reels30');
-  const [ideia, setIdeia] = useState('');
+  const [publico, setPublico] = useState(preset && preset.publico || 'Contador');
+  const [ideia, setIdeia] = useState(preset && preset.ideia || '');
   const [campanha] = useState(preset && preset.campanha || '');
   const [roteiro, setRoteiro] = useState(null);
   const [ganchoIdx, setGanchoIdx] = useState(0);
@@ -3305,11 +3521,13 @@ function RoteirosTab({
       formato,
       ideia,
       campanha,
-      lp
+      lp,
+      publico
     });
     setRoteiro(r);
     setGanchoIdx(0);
     setIaErro('');
+    setSalvo(false);
     setTimeout(() => {
       resultadoRef.current && resultadoRef.current.scrollIntoView({
         behavior: 'smooth',
@@ -3400,6 +3618,13 @@ function RoteirosTab({
     onChange: setFormato,
     opcoes: FORMATOS
   }))), /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Pra quem é o vídeo",
+    dica: "O gancho sempre começa chamando esse público. É o que faz a pessoa parar de rolar a tela."
+  }, /*#__PURE__*/React.createElement(Chips, {
+    valor: publico,
+    onChange: setPublico,
+    opcoes: PUBLICOS.map(x => [x, x])
+  })), /*#__PURE__*/React.createElement(Campo, {
     rotulo: "Jeito de contar"
   }, /*#__PURE__*/React.createElement(Chips, {
     valor: angulo,
@@ -3498,7 +3723,35 @@ function RoteirosTab({
     }
   }, /*#__PURE__*/React.createElement(ISpark, {
     s: 13
-  }), " ", iaBusy ? 'Melhorando…' : 'Melhorar com IA'), /*#__PURE__*/React.createElement(BotaoCopiar, {
+  }), " ", iaBusy ? 'Melhorando…' : 'Melhorar com IA'), salvarRoteiro && /*#__PURE__*/React.createElement("button", {
+    disabled: salvo,
+    onClick: async () => {
+      const r = await salvarRoteiro({
+        produto,
+        formato: formatoNome,
+        angulo,
+        ideia: ideia.trim(),
+        campanha,
+        gancho: roteiro.secoes[0].fala,
+        texto: roteiroEmTexto(roteiro, formatoNome)
+      });
+      if (!r || r.ok !== false) setSalvo(true);
+    },
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 6,
+      padding: '9px 14px',
+      background: salvo ? '#E1F5EE' : '#fff',
+      border: '1px solid ' + (salvo ? '#BEE5D6' : NB.bd),
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: salvo ? '#0F6E56' : NB.mut
+    }
+  }, salvo ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ICheck, {
+    s: 13
+  }), " Salvo em Meus roteiros") : 'Salvar roteiro'), /*#__PURE__*/React.createElement(BotaoCopiar, {
     primario: true,
     texto: roteiroEmTexto(roteiro, formatoNome),
     rotulo: "Copiar roteiro",
@@ -3628,7 +3881,7 @@ function RoteirosTab({
       color: NB.mut,
       lineHeight: 1.7
     }
-  }, /*#__PURE__*/React.createElement("li", null, "O gancho entra no primeiro segundo, sem \"oi gente\"."), /*#__PURE__*/React.createElement("li", null, "Fala \"contador\" ou \"escritório contábil\" logo no começo, pra pessoa saber que é pra ela."), /*#__PURE__*/React.createElement("li", null, "Use suas palavras. O roteiro é guia, não texto pra decorar."), /*#__PURE__*/React.createElement("li", null, "Celular na vertical, luz de frente e som sem eco."), /*#__PURE__*/React.createElement("li", null, "Gravou? Manda na aba Meus vídeos pra gente validar."))))));
+  }, /*#__PURE__*/React.createElement("li", null, "O gancho entra no primeiro segundo, sem \"oi gente\"."), /*#__PURE__*/React.createElement("li", null, "Fala \"contador\" ou \"escritório contábil\" logo no começo, pra pessoa saber que é pra ela."), /*#__PURE__*/React.createElement("li", null, "Use suas palavras. O roteiro é guia, não texto pra decorar."), /*#__PURE__*/React.createElement("li", null, "Celular na vertical, luz de frente e som sem eco."), /*#__PURE__*/React.createElement("li", null, "Postou? Registra o link na aba Início pra contar na meta."))))));
 }
 
 /* ======================================================================
@@ -4325,7 +4578,7 @@ const QUEM_PROCURAR = [{
   t: 'Contrato, indicação e pagamento',
   s: 'Escreve pra marketingteam@nibo.com.'
 }];
-const FAQ_PROGRAMA = [['Qual é a minha meta?', 'Pelo menos ' + METAS_MES.indicacoes + ' indicações e ' + METAS_MES.videos + ' vídeos aprovados por mês. Seu andamento aparece na aba Início.'], ['Quando uma indicação conta?', 'Quem entra pela sua página de indicação conta sozinho. Se você indicou numa conversa, registra na aba Indicações pra gente saber que veio de você.'], ['Como meu vídeo é validado?', 'Você manda o link na aba Meus vídeos. A gente assiste e marca como aprovado ou devolve com o que mudar. Aprovou, pode postar.'], ['Posso fazer vídeo com uma ideia minha?', 'Pode e deve. No gerador de roteiro, escolhe "Ideia minha" e escreve o que você quer mostrar. Ideia sua, do seu jeito, costuma funcionar melhor que roteiro pronto.'], ['Dá pra usar no celular?', 'Dá, e fica igual a um app. No iPhone: Safari, botão Compartilhar, Adicionar à Tela de Início. No Android: Chrome, três pontinhos, Instalar app. O passo a passo está no topo desta aba.'], ['Onde fica o meu link?', 'Na aba Início e em Materiais e contrato. Nas campanhas, cada comunicado traz o seu link já pronto pra copiar.']];
+const FAQ_PROGRAMA = [['Qual é a minha meta?', 'Pelo menos ' + METAS_MES.indicacoes + ' indicações e ' + METAS_MES.videos + ' vídeos postados por mês. Seu andamento aparece na aba Início.'], ['Quando uma indicação conta?', 'Quem entra pela sua página de indicação conta sozinho. Se você indicou numa conversa, registra na aba Indicações pra gente saber que veio de você.'], ['Como meu vídeo conta na meta?', 'Postou, é só colar o link do post em "Postou um vídeo?", na aba Início. Já conta na hora.'], ['Posso fazer vídeo com uma ideia minha?', 'Pode e deve. No gerador de roteiro, escolhe "Ideia minha" e escreve o que você quer mostrar. Ideia sua, do seu jeito, costuma funcionar melhor que roteiro pronto.'], ['Dá pra usar no celular?', 'Dá, e fica igual a um app. No iPhone: Safari, botão Compartilhar, Adicionar à Tela de Início. No Android: Chrome, três pontinhos, Instalar app. O passo a passo está no topo desta aba.'], ['Onde fica o meu link?', 'Na aba Início e em Materiais. Nas campanhas, cada comunicado traz o seu link já pronto pra copiar.']];
 function FaqItem({
   q,
   r
@@ -4465,11 +4718,9 @@ const ABAS_PORTAL = [['inicio', 'Início', /*#__PURE__*/React.createElement(IHom
   s: 15
 })], ['roteiros', 'Roteiros', /*#__PURE__*/React.createElement(ISpark, {
   s: 15
-})], ['videos', 'Meus vídeos', /*#__PURE__*/React.createElement(IVideo, {
-  s: 15
 })], ['indicacoes', 'Indicações', /*#__PURE__*/React.createElement(IUsers, {
   s: 15
-})], ['materiais', 'Materiais e contrato', /*#__PURE__*/React.createElement(IFolder, {
+})], ['materiais', 'Materiais', /*#__PURE__*/React.createElement(IFolder, {
   s: 15
 })], ['duvidas', 'Dúvidas', /*#__PURE__*/React.createElement(IHelp, {
   s: 15
@@ -4503,10 +4754,8 @@ function EmbaixadorPortalView() {
     }, 30);
   };
   const pendentes = comunicados.filter(c => (c.tipo === 'teste' || c.tipo === 'feedback') && !respostas[c.id]).length;
-  const ajustes = videos.filter(v => v.status === 'ajuste' || v.status === 'aprovado').length;
   const badge = {
-    comunicados: pendentes,
-    videos: ajustes
+    comunicados: pendentes
   };
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -4639,8 +4888,6 @@ function EmbaixadorPortalView() {
     key: presetKey,
     p: p,
     preset: preset
-  }), aba === 'videos' && /*#__PURE__*/React.createElement(VideosTab, {
-    irPara: irPara
   }), aba === 'indicacoes' && /*#__PURE__*/React.createElement(IndicacoesTab, {
     p: p
   }), aba === 'materiais' && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(EmbaixadorPortalConteudo, {
@@ -4684,6 +4931,33 @@ function mensagemWhatsApp(c) {
   m += '\n\n_' + (c.autor || '') + '_';
   return m;
 }
+
+/* Painel do time em 3 passos: quem são → o que mandamos → o que volta. */
+const GRUPOS_TIME = [{
+  id: 'pessoas',
+  t: 'Embaixadores',
+  ic: /*#__PURE__*/React.createElement(IUsers, {
+    s: 15
+  }),
+  sub: 'Quem são, quem está chegando e os contratos.',
+  subs: [['embaixadores', 'Todos'], ['cadastros', 'Novos (cadastro)'], ['contratos', 'Contratos']]
+}, {
+  id: 'comunicacao',
+  t: 'Comunicação',
+  ic: /*#__PURE__*/React.createElement(IMega, {
+    s: 15
+  }),
+  sub: 'O que vocês mandam pra eles e o que eles respondem.',
+  subs: [['comunicados', 'Novo comunicado'], ['respostas', 'Respostas'], ['ideias', 'Ideias de vídeo']]
+}, {
+  id: 'resultados',
+  t: 'Resultados',
+  ic: /*#__PURE__*/React.createElement(ITarget, {
+    s: 15
+  }),
+  sub: 'O que está voltando: indicações e vídeos postados.',
+  subs: [['indicacoes', 'Indicações'], ['videos', 'Vídeos postados']]
+}];
 function PainelTime() {
   const {
     comunicados,
@@ -4695,7 +4969,10 @@ function PainelTime() {
     indicacoes,
     cadastros,
     logout,
-    user
+    user,
+    ideias,
+    verComoEmbaixador,
+    embaixadores
   } = useApp();
   const [tipo, setTipo] = useState('campanha');
   const [autor, setAutor] = useState('Clara Abrantes, Marketing');
@@ -4749,8 +5026,13 @@ function PainelTime() {
     setVagas('');
     setProximoPasso('');
   };
-  const [abaTime, setAbaTime] = useState('comunicados');
+  const [abaTime, setAbaTime] = useState('embaixadores');
   const fila = videos.filter(v => v.status === 'analise');
+  const contagem = {
+    cadastros: cadastros.filter(c => c.etapa !== 'ativo').length,
+    ideias: (ideias || []).filter(i => !i.publica && i.origem === 'embaixador').length,
+    indicacoes: indicacoes.filter(i => i.status === 'recebida').length
+  };
   const comRespostas = comunicados.filter(c => c.tipo === 'teste' || c.tipo === 'feedback');
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -4786,7 +5068,24 @@ function PainelTime() {
       fontSize: 12,
       color: NB.mut
     }
-  }, user && user.email ? user.email : 'Comunicados, validação de vídeos e respostas')), logout && /*#__PURE__*/React.createElement("button", {
+  }, user && user.email ? user.email : 'Comunicados, validação de vídeos e respostas')), verComoEmbaixador && embaixadores && embaixadores.length > 0 && /*#__PURE__*/React.createElement("button", {
+    onClick: () => verComoEmbaixador((embaixadores.find(e => e.status !== 'Finalizada') || embaixadores[0]).id),
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 7,
+      padding: '9px 14px',
+      background: '#EAF3FD',
+      border: '1px solid #D6E6F8',
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.azul,
+      whiteSpace: 'nowrap'
+    }
+  }, /*#__PURE__*/React.createElement(IUsers, {
+    s: 14
+  }), " Ver como embaixador"), logout && /*#__PURE__*/React.createElement("button", {
     onClick: logout,
     title: "Sair",
     style: {
@@ -4814,37 +5113,91 @@ function PainelTime() {
       gap: 6,
       overflowX: 'auto'
     }
-  }, [['cadastros', 'Novos embaixadores', cadastros.filter(c => c.etapa !== 'ativo').length], ['comunicados', 'Comunicados', 0], ['videos', 'Validar vídeos', fila.length], ['respostas', 'Respostas', 0], ['embaixadores', 'Embaixadores', 0], ['contratos', 'Contratos', 0], ['indicacoes', 'Indicações', indicacoes.filter(i => i.status === 'recebida').length]].map(([k, t, n]) => /*#__PURE__*/React.createElement("button", {
-    key: k,
-    onClick: () => setAbaTime(k),
-    style: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: 7,
-      padding: '8px 13px',
-      borderRadius: 10,
-      border: 'none',
-      whiteSpace: 'nowrap',
-      fontSize: 13,
-      fontWeight: 600,
-      background: abaTime === k ? NB.navy1 : 'transparent',
-      color: abaTime === k ? '#fff' : NB.mut
-    }
-  }, t, n > 0 && /*#__PURE__*/React.createElement("span", {
-    style: {
-      minWidth: 18,
-      height: 18,
-      borderRadius: 9,
-      background: abaTime === k ? '#fff' : NB.pink,
-      color: abaTime === k ? NB.navy1 : '#fff',
-      fontSize: 10.5,
-      fontWeight: 700,
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '0 5px'
-    }
-  }, n))))), /*#__PURE__*/React.createElement("div", {
+  }, GRUPOS_TIME.map(g => {
+    const n = g.subs.reduce((s, [k]) => s + (contagem[k] || 0), 0);
+    const ativo = g.subs.some(([k]) => k === abaTime);
+    return /*#__PURE__*/React.createElement("button", {
+      key: g.id,
+      onClick: () => setAbaTime(g.subs[0][0]),
+      style: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 7,
+        padding: '9px 16px',
+        borderRadius: 10,
+        border: 'none',
+        whiteSpace: 'nowrap',
+        fontSize: 13.5,
+        fontWeight: 600,
+        background: ativo ? NB.navy1 : 'transparent',
+        color: ativo ? '#fff' : NB.mut
+      }
+    }, g.ic, " ", g.t, n > 0 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        minWidth: 18,
+        height: 18,
+        borderRadius: 9,
+        background: ativo ? '#fff' : NB.pink,
+        color: ativo ? NB.navy1 : '#fff',
+        fontSize: 10.5,
+        fontWeight: 700,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '0 5px'
+      }
+    }, n));
+  }))), (() => {
+    const g = GRUPOS_TIME.find(g => g.subs.some(([k]) => k === abaTime));
+    return g && /*#__PURE__*/React.createElement("div", {
+      style: {
+        maxWidth: 980,
+        margin: '0 auto',
+        padding: '18px 24px 0'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12.5,
+        color: NB.mut,
+        marginBottom: 10
+      }
+    }, g.sub), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        gap: 7,
+        flexWrap: 'wrap'
+      }
+    }, g.subs.map(([k, t]) => /*#__PURE__*/React.createElement("button", {
+      key: k,
+      onClick: () => setAbaTime(k),
+      style: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '7px 13px',
+        borderRadius: 20,
+        fontSize: 12.5,
+        fontWeight: 600,
+        background: abaTime === k ? '#EAF3FD' : '#fff',
+        color: abaTime === k ? NB.azul : NB.mut,
+        border: '1px solid ' + (abaTime === k ? '#D6E6F8' : NB.bd)
+      }
+    }, t, contagem[k] > 0 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
+        background: NB.pink,
+        color: '#fff',
+        fontSize: 10,
+        fontWeight: 700,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '0 4px'
+      }
+    }, contagem[k])))));
+  })(), /*#__PURE__*/React.createElement("div", {
     style: {
       maxWidth: 980,
       margin: '0 auto',
@@ -5024,105 +5377,7 @@ function PainelTime() {
       lineHeight: 1.5,
       marginTop: 10
     }
-  }, WHATSAPP_WEBHOOK ? 'Envio automático ligado: ao publicar, a mensagem vai pro grupo.' : 'Por enquanto o envio pro grupo é manual: copia ou abre no WhatsApp e escolhe o grupo.')))), abaTime === 'videos' && /*#__PURE__*/React.createElement(Secao, {
-    titulo: "Vídeos esperando validação",
-    sub: fila.length ? fila.length + (fila.length === 1 ? ' vídeo na fila' : ' vídeos na fila') : 'Nenhum vídeo na fila agora.'
-  }, fila.length === 0 ? /*#__PURE__*/React.createElement(Vazio, null, "Tudo validado.") : /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 10
-    }
-  }, fila.map(v => /*#__PURE__*/React.createElement(Cartao, {
-    key: v.id,
-    pad: "16px 18px"
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 10,
-      flexWrap: 'wrap',
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement(AvatarEmbaixador, {
-    portal: embaixadorPorUid(v.uid),
-    size: 30
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13.5,
-      fontWeight: 600,
-      color: NB.txt
-    }
-  }, v.titulo), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: NB.mut2
-    }
-  }, (embaixadorPorUid(v.uid) || {}).nome || 'Embaixador', " · ", fmtData(v.criadoEm), v.ideiaPropria ? ' · ideia dele(a)' : '')), /*#__PURE__*/React.createElement("a", {
-    href: urlSegura(v.link),
-    target: "_blank",
-    rel: "noopener noreferrer",
-    style: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: 5,
-      fontSize: 12.5,
-      fontWeight: 600,
-      color: NB.azul,
-      textDecoration: 'none'
-    }
-  }, "Assistir ", /*#__PURE__*/React.createElement(IExt, {
-    s: 11
-  }))), /*#__PURE__*/React.createElement("textarea", {
-    value: comentarios[v.id] || '',
-    onChange: e => setComentarios({
-      ...comentarios,
-      [v.id]: e.target.value
-    }),
-    rows: 2,
-    placeholder: "Comentário pro embaixador (obrigatório pra pedir ajuste)",
-    style: {
-      ...inp,
-      fontSize: 13,
-      resize: 'vertical',
-      marginBottom: 9
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => validarVideo(v.id, 'aprovado', comentarios[v.id] || ''),
-    style: {
-      padding: '9px 15px',
-      background: '#1D9E75',
-      border: 'none',
-      borderRadius: 9,
-      color: '#fff',
-      fontSize: 12.5,
-      fontWeight: 600
-    }
-  }, "Aprovar"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => {
-      if ((comentarios[v.id] || '').trim()) validarVideo(v.id, 'ajuste', comentarios[v.id].trim());
-    },
-    disabled: !(comentarios[v.id] || '').trim(),
-    style: {
-      padding: '9px 15px',
-      background: '#fff',
-      border: '1px solid ' + NB.bd,
-      borderRadius: 9,
-      color: (comentarios[v.id] || '').trim() ? '#B4232A' : NB.mut2,
-      fontSize: 12.5,
-      fontWeight: 600
-    }
-  }, "Pedir ajuste")))))), abaTime === 'respostas' && /*#__PURE__*/React.createElement(Secao, {
+  }, WHATSAPP_WEBHOOK ? 'Envio automático ligado: ao publicar, a mensagem vai pro grupo.' : 'Por enquanto o envio pro grupo é manual: copia ou abre no WhatsApp e escolhe o grupo.')))), abaTime === 'videos' && /*#__PURE__*/React.createElement(VideosGestao, null), abaTime === 'ideias' && /*#__PURE__*/React.createElement(IdeiasGestao, null), abaTime === 'respostas' && /*#__PURE__*/React.createElement(Secao, {
     titulo: "Respostas de testes e feedbacks",
     sub: "Quem topou cada teste e o que os embaixadores responderam."
   }, comRespostas.length === 0 ? /*#__PURE__*/React.createElement(Vazio, null, "Nenhum teste ou pedido de feedback publicado.") : /*#__PURE__*/React.createElement("div", {
@@ -6567,7 +6822,7 @@ const IPhone = ({
 function PassosInstalar({
   sistema
 }) {
-  const passos = sistema === 'ios' ? [['Abra no Safari', 'No iPhone, só o Safari instala. Se abriu pelo WhatsApp ou Instagram, toque em "Abrir no Safari".'], [/*#__PURE__*/React.createElement("span", {
+  const passos = sistema === 'ios' ? [['Abra este link no Safari', 'O atalho só pode ser criado pelo Safari. Se abriu pelo WhatsApp ou Instagram, toque em "Abrir no Safari".'], [/*#__PURE__*/React.createElement("span", {
     style: {
       display: 'inline-flex',
       alignItems: 'center',
@@ -6575,7 +6830,7 @@ function PassosInstalar({
     }
   }, "Toque em Compartilhar ", /*#__PURE__*/React.createElement(IShareIOS, {
     s: 15
-  })), 'É o quadrado com a setinha pra cima, na barra de baixo (ou em cima, no iPad).'], ['Adicionar à Tela de Início', 'Role a lista que abriu e toque nessa opção.'], ['Toque em Adicionar', 'Pronto: o ícone do Nibo aparece na sua tela, igual a um app.']] : [['Abra no Chrome', 'Se abriu pelo WhatsApp ou Instagram, toque nos três pontinhos e em "Abrir no Chrome".'], [/*#__PURE__*/React.createElement("span", {
+  })), 'É o quadrado com a setinha pra cima. Se não aparecer, toque antes nos três pontinhos (…) ao lado do endereço.'], ['Adicionar à Tela de Início', 'Role a lista que abriu e toque nessa opção. Se aparecer "Abrir como app web", deixe ligado.'], ['Toque em Adicionar', 'Pronto: o atalho do Nibo aparece na sua tela e abre em tela cheia, igual a um aplicativo.']] : [['Abra no Chrome', 'Se abriu pelo WhatsApp ou Instagram, toque nos três pontinhos e em "Abrir no Chrome".'], [/*#__PURE__*/React.createElement("span", {
     style: {
       display: 'inline-flex',
       alignItems: 'center',
@@ -6721,7 +6976,7 @@ function InstalarApp({
       color: NB.mut,
       lineHeight: 1.5
     }
-  }, "Vira um ícone na tela inicial e abre como app, sem precisar procurar o link.")), !fixo && /*#__PURE__*/React.createElement("button", {
+  }, sistema === 'ios' ? 'No iPhone, você cria um atalho na Tela de Início e ele vira um mini aplicativo do Nibo. Leva 10 segundos.' : 'Vira um ícone na tela inicial e abre como app, sem precisar procurar o link.')), !fixo && /*#__PURE__*/React.createElement("button", {
     onClick: fechar,
     title: "Agora não",
     style: {
@@ -6769,7 +7024,8 @@ function InstalarApp({
 function PreviaEmbaixador({
   e,
   dados,
-  onSair
+  onSair,
+  onTrocar
 }) {
   const [aviso, setAviso] = useState('');
   const avisar = () => {
@@ -6809,7 +7065,13 @@ function PreviaEmbaixador({
     enviarFotoEmbaixador: naoSalva,
     salvarFotoPerfilEmbaixador: naoSalva,
     pularFotoPerfil: avisar,
-    gerarRoteiroComIA: null
+    gerarRoteiroComIA: null,
+    ideias: (dados.ideias || []).filter(i => i.publica || i.uid === uid),
+    sugerirIdeia: naoSalva,
+    meusRoteiros: [],
+    salvarRoteiro: naoSalva,
+    excluirRoteiro: avisar,
+    registrarVideoPostado: naoSalva
   };
   return /*#__PURE__*/React.createElement(Ctx.Provider, {
     value: valor
@@ -6833,10 +7095,25 @@ function PreviaEmbaixador({
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      flex: 1,
-      minWidth: 200
+      flex: '1 1 200px',
+      minWidth: 0
     }
-  }, "Vendo como ", e.nome, ". É prévia: nada que você clicar aqui é salvo.", aviso ? ' ' + aviso : ''), /*#__PURE__*/React.createElement("button", {
+  }, "Vendo como ", e.nome, ". É prévia: nada que você clicar aqui é salvo.", aviso ? ' ' + aviso : ''), onTrocar && /*#__PURE__*/React.createElement("select", {
+    value: e.id,
+    onChange: x => onTrocar(x.target.value),
+    style: {
+      padding: '5px 8px',
+      borderRadius: 8,
+      border: '1px solid #d9c400',
+      background: '#fff',
+      fontSize: 12,
+      color: NB.txt,
+      maxWidth: 220
+    }
+  }, (dados.embaixadores || []).filter(x => x.status !== 'Finalizada').map(x => /*#__PURE__*/React.createElement("option", {
+    key: x.id,
+    value: x.id
+  }, x.nome))), /*#__PURE__*/React.createElement("button", {
     onClick: onSair,
     style: {
       padding: '6px 12px',
@@ -7098,6 +7375,842 @@ function ContratosGestao() {
     key: e.id,
     e: e
   }))))));
+}
+
+/* ======================================================================
+   ABA ROTEIROS: ideias, gerador e roteiros salvos
+   ====================================================================== */
+/* Formatos que costumam funcionar com contador. O time pode publicar mais na aba Ideias do painel. */
+const IDEIAS_FORMATOS = [{
+  titulo: 'Quanto tempo você perde por semana com isso?',
+  descricao: 'Comece com uma conta rápida do tempo gasto numa tarefa manual e mostre como fica com o Nibo.',
+  produto: 'Conciliador',
+  angulo: 'dor'
+}, {
+  titulo: 'Antes e depois da segunda-feira no e-CAC',
+  descricao: 'Mostre como era abrir cliente por cliente e como é hoje.',
+  produto: 'Radar e-CAC',
+  angulo: 'antes'
+}, {
+  titulo: 'O cliente que pede a mesma guia toda semana',
+  descricao: 'Situação que todo escritório conhece. Termine mostrando o app com a sua marca.',
+  produto: 'App Personalizado',
+  angulo: 'dor'
+}, {
+  titulo: 'O erro que mais vejo em escritório contábil',
+  descricao: 'Fale de um erro comum de rotina e de como evitar.',
+  produto: 'Obrigações Plus',
+  angulo: 'erro'
+}, {
+  titulo: 'Como comecei a cobrar pelo financeiro do cliente',
+  descricao: 'Conte sua experiência transformando ajuda em serviço de BPO.',
+  produto: 'BPO Financeiro',
+  angulo: 'experiencia'
+}, {
+  titulo: 'Fechamento de mês: o que eu faço diferente',
+  descricao: 'Bastidor da sua rotina, com o Nibo aparecendo no meio, sem cara de anúncio.',
+  produto: 'Nibo (geral)',
+  angulo: 'experiencia'
+}];
+const TIPO_IDEIA = {
+  campanha: {
+    t: 'Campanha no ar',
+    cor: NB.pink,
+    bg: '#FFF0F8'
+  },
+  formato: {
+    t: 'Funciona com contador',
+    cor: NB.azul,
+    bg: '#EAF3FD'
+  },
+  time: {
+    t: 'Ideia do time',
+    cor: NB.roxo,
+    bg: '#F1ECFD'
+  },
+  embaixador: {
+    t: 'Sua ideia',
+    cor: '#0F6E56',
+    bg: '#E1F5EE'
+  }
+};
+function IdeiaCard({
+  i,
+  onRoteiro
+}) {
+  const tp = TIPO_IDEIA[i.tipo] || TIPO_IDEIA.formato;
+  return /*#__PURE__*/React.createElement(Cartao, {
+    pad: "16px 18px",
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement(Tag, {
+    cor: tp.cor,
+    bg: tp.bg
+  }, tp.t), i.produto && i.produto !== 'Nibo (geral)' && /*#__PURE__*/React.createElement(Tag, null, i.produto), i.tipo === 'embaixador' && !i.publica && /*#__PURE__*/React.createElement(Tag, null, "Enviada pro time")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 600,
+      color: NB.txt
+    }
+  }, i.titulo), i.descricao && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: NB.mut,
+      lineHeight: 1.55,
+      margin: 0
+    }
+  }, i.descricao), /*#__PURE__*/React.createElement("button", {
+    onClick: () => onRoteiro(i),
+    style: {
+      alignSelf: 'flex-start',
+      marginTop: 4,
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 6,
+      padding: '8px 13px',
+      background: NB.pink,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 12.5,
+      fontWeight: 600
+    }
+  }, /*#__PURE__*/React.createElement(ISpark, {
+    s: 13
+  }), " Montar roteiro"));
+}
+function IdeiasRoteiro({
+  onRoteiro
+}) {
+  const {
+    comunicados,
+    ideias,
+    sugerirIdeia
+  } = useApp();
+  const [form, setForm] = useState(false);
+  const [titulo, setTitulo] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [produto, setProduto] = useState('Nibo (geral)');
+  const [ok, setOk] = useState(false);
+  const [erro, setErro] = useState('');
+  const campanhas = comunicados.filter(c => c.tipo === 'campanha' && (!c.ate || c.ate >= hojeISO())).map(c => ({
+    id: 'camp-' + c.id,
+    tipo: 'campanha',
+    titulo: c.titulo,
+    descricao: c.texto,
+    produto: c.produto,
+    campanha: c.titulo
+  }));
+  const doTime = (ideias || []).filter(i => i.publica).map(i => ({
+    ...i,
+    tipo: i.origem === 'embaixador' ? 'time' : 'time'
+  }));
+  const minhas = (ideias || []).filter(i => i.origem === 'embaixador' && !i.publica).map(i => ({
+    ...i,
+    tipo: 'embaixador'
+  }));
+  const formatos = IDEIAS_FORMATOS.map((f, k) => ({
+    ...f,
+    id: 'fmt-' + k,
+    tipo: 'formato'
+  }));
+  const enviar = async () => {
+    setErro('');
+    if (!titulo.trim()) return setErro('Escreve sua ideia em uma frase.');
+    const r = sugerirIdeia ? await sugerirIdeia({
+      titulo: titulo.trim(),
+      descricao: descricao.trim(),
+      produto
+    }) : {
+      ok: true
+    };
+    if (r && r.ok === false) return setErro(r.erro);
+    setTitulo('');
+    setDescricao('');
+    setForm(false);
+    setOk(true);
+    setTimeout(() => setOk(false), 3000);
+  };
+  const grupo = (tit, lista) => lista.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...lbl,
+      marginBottom: 10
+    }
+  }, tit), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))',
+      gap: 12
+    }
+  }, lista.map(i => /*#__PURE__*/React.createElement(IdeiaCard, {
+    key: i.id,
+    i: i,
+    onRoteiro: onRoteiro
+  }))));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 24
+    }
+  }, /*#__PURE__*/React.createElement(Cartao, {
+    style: {
+      background: 'linear-gradient(120deg,#FFF0F8,#FFFFFF 70%)',
+      borderColor: '#FBC5E3'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 12,
+      alignItems: 'center',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 240px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14.5,
+      fontWeight: 600,
+      color: NB.txt,
+      marginBottom: 3
+    }
+  }, "Tem uma ideia de vídeo?"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: NB.mut,
+      lineHeight: 1.5
+    }
+  }, "Manda pra gente. Ela fica salva aqui e você já pode montar o roteiro em cima dela.")), !form && /*#__PURE__*/React.createElement("button", {
+    onClick: () => setForm(true),
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 6,
+      padding: '10px 16px',
+      background: NB.pink,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, /*#__PURE__*/React.createElement(IPlus, {
+    s: 13
+  }), " Sugerir ideia")), ok && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#0F6E56',
+      marginTop: 10
+    }
+  }, "Ideia enviada! Ela aparece em \"Suas ideias\" logo abaixo."), form && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Sua ideia em uma frase"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: titulo,
+    onChange: e => setTitulo(e.target.value),
+    placeholder: "Ex.: o cliente que manda nota fiscal às 23h",
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))',
+      gap: '0 14px'
+    }
+  }, /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Detalhe (opcional)"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: descricao,
+    onChange: e => setDescricao(e.target.value),
+    placeholder: "O que você quer mostrar",
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  })), /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Produto"
+  }, /*#__PURE__*/React.createElement(Selecao, {
+    value: produto,
+    onChange: setProduto,
+    opcoes: Object.keys(PRODUTOS_ROTEIRO)
+  }))), erro && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#B4232A',
+      marginBottom: 10
+    }
+  }, erro), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: enviar,
+    style: {
+      padding: '10px 16px',
+      background: NB.pink,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Enviar ideia"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setForm(false),
+    style: {
+      padding: '10px 15px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 9,
+      color: NB.mut,
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Cancelar")))), grupo('Campanhas no ar', campanhas), grupo('Ideias do time', doTime), grupo('Suas ideias', minhas), grupo('Formatos que funcionam com contador', formatos));
+}
+function MeusRoteiros({
+  irGerar
+}) {
+  const {
+    meusRoteiros,
+    excluirRoteiro
+  } = useApp();
+  const [aberto, setAberto] = useState(null);
+  const lista = [...(meusRoteiros || [])].sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
+  if (lista.length === 0) return /*#__PURE__*/React.createElement(Vazio, null, "Você ainda não salvou nenhum roteiro. Gere um e clique em \"Salvar roteiro\".", /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: irGerar,
+    style: {
+      padding: '9px 15px',
+      background: NB.pink,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 12.5,
+      fontWeight: 600
+    }
+  }, "Gerar roteiro")));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10
+    }
+  }, lista.map(r => /*#__PURE__*/React.createElement(Cartao, {
+    key: r.id,
+    pad: "14px 18px"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 10,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 240px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: NB.txt,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap'
+    }
+  }, r.gancho || r.produto), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: NB.mut2
+    }
+  }, r.produto, " · ", r.formato, " · ", fmtData(r.criadoEm), r.campanha ? ' · ' + r.campanha : '')), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setAberto(aberto === r.id ? null : r.id),
+    style: {
+      padding: '7px 12px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 9,
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.mut
+    }
+  }, aberto === r.id ? 'Fechar' : 'Ver'), /*#__PURE__*/React.createElement(BotaoCopiar, {
+    texto: r.texto,
+    rotulo: "Copiar"
+  })), aberto === r.id && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement("pre", {
+    style: {
+      whiteSpace: 'pre-wrap',
+      fontFamily: 'Poppins, sans-serif',
+      fontSize: 12.5,
+      color: NB.txt,
+      lineHeight: 1.6,
+      background: NB.col,
+      border: '1px solid ' + NB.bdSoft,
+      borderRadius: 10,
+      padding: '12px 14px',
+      margin: 0
+    }
+  }, r.texto), excluirRoteiro && /*#__PURE__*/React.createElement("button", {
+    onClick: () => excluirRoteiro(r.id),
+    style: {
+      marginTop: 10,
+      background: 'none',
+      border: 'none',
+      fontSize: 12,
+      color: '#B4232A',
+      textDecoration: 'underline'
+    }
+  }, "Apagar roteiro")))));
+}
+function RoteirosTab({
+  p,
+  preset
+}) {
+  const [sub, setSub] = useState(preset && preset.sub || (preset && (preset.produto || preset.ideia || preset.angulo) ? 'gerar' : 'ideias'));
+  const [presetGerador, setPresetGerador] = useState(preset || null);
+  const [chave, setChave] = useState(0);
+  const deIdeia = i => {
+    setPresetGerador({
+      produto: PRODUTOS_ROTEIRO[i.produto] ? i.produto : 'Nibo (geral)',
+      angulo: i.angulo || 'ideia',
+      ideia: i.angulo ? '' : i.titulo + (i.descricao ? '. ' + i.descricao : ''),
+      campanha: i.campanha || ''
+    });
+    setChave(k => k + 1);
+    setSub('gerar');
+  };
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement(Chips, {
+    valor: sub,
+    onChange: setSub,
+    opcoes: [['ideias', 'Ideias'], ['gerar', 'Gerar roteiro'], ['meus', 'Meus roteiros']]
+  })), sub === 'ideias' && /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Ideias de vídeo",
+    sub: "Escolha uma ideia e o roteiro sai montado, com gancho e AIDA."
+  }, /*#__PURE__*/React.createElement(IdeiasRoteiro, {
+    onRoteiro: deIdeia
+  })), sub === 'gerar' && /*#__PURE__*/React.createElement(GeradorRoteiro, {
+    key: chave,
+    p: p,
+    preset: presetGerador
+  }), sub === 'meus' && /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Meus roteiros",
+    sub: "Os roteiros que você salvou ficam aqui."
+  }, /*#__PURE__*/React.createElement(MeusRoteiros, {
+    irGerar: () => setSub('gerar')
+  })));
+}
+
+/* ---------- Painel: vídeos postados (o embaixador registra; o time só acompanha) ---------- */
+function VideosGestao() {
+  const {
+    embaixadores,
+    videos,
+    registrarVideoAprovado,
+    excluirVideo,
+    embaixadorPorUid
+  } = useApp();
+  const [form, setForm] = useState(false);
+  const ativos = embaixadores.filter(e => e.status !== 'Finalizada');
+  const [quem, setQuem] = useState('');
+  const [titulo, setTitulo] = useState('');
+  const [ideiaPropria, setIdeiaPropria] = useState(false);
+  const [erro, setErro] = useState('');
+  const [ok, setOk] = useState('');
+  const doMes = [...videos].filter(v => doMesAtual(v.criadoEm) && (v.status === 'aprovado' || v.status === 'postado')).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
+  const nomeDe = v => (v.embaixadorId && embaixadores.find(e => e.id === v.embaixadorId) || embaixadorPorUid(v.uid) || {}).nome || 'Embaixador';
+  const registrar = async () => {
+    setErro('');
+    const e = ativos.find(x => x.id === quem);
+    if (!e) return setErro('Escolhe o embaixador.');
+    if (!titulo.trim()) return setErro('Coloca o tema do vídeo.');
+    const r = await registrarVideoAprovado({
+      embaixadorId: e.id,
+      uid: e.uid || '',
+      titulo: titulo.trim(),
+      ideiaPropria
+    });
+    if (r && r.ok === false) return setErro(r.erro);
+    setOk('Registrado pra ' + e.nome.split(' ')[0] + '. Já conta na meta.');
+    setTitulo('');
+    setIdeiaPropria(false);
+    setTimeout(() => setOk(''), 3000);
+  };
+  return /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Vídeos postados",
+    sub: "O próprio embaixador registra o link do post no portal e conta na meta (3 por mês). Se alguém esquecer, você pode registrar por ele.",
+    acao: !form && /*#__PURE__*/React.createElement("button", {
+      onClick: () => setForm(true),
+      style: {
+        padding: '9px 15px',
+        background: '#fff',
+        border: '1px solid ' + NB.bd,
+        borderRadius: 9,
+        color: NB.mut,
+        fontSize: 12.5,
+        fontWeight: 600
+      }
+    }, "Registrar por um embaixador")
+  }, form && /*#__PURE__*/React.createElement(Cartao, {
+    style: {
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
+      gap: '0 14px'
+    }
+  }, /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Embaixador"
+  }, /*#__PURE__*/React.createElement(Selecao, {
+    value: quem,
+    onChange: setQuem,
+    opcoes: [['', 'Escolha…'], ...ativos.map(e => [e.id, e.nome])]
+  })), /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Tema do vídeo"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: titulo,
+    onChange: x => setTitulo(x.target.value),
+    placeholder: "Ex.: Radar e-CAC na segunda",
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  }))), /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 9,
+      fontSize: 13,
+      color: NB.txt,
+      marginBottom: 14,
+      cursor: 'pointer'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: ideiaPropria,
+    onChange: x => setIdeiaPropria(x.target.checked),
+    style: {
+      width: 16,
+      height: 16,
+      accentColor: NB.pink
+    }
+  }), "A ideia foi do embaixador"), erro && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#B4232A',
+      marginBottom: 10
+    }
+  }, erro), ok && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#0F6E56',
+      marginBottom: 10
+    }
+  }, ok), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: registrar,
+    style: {
+      padding: '10px 17px',
+      background: '#1D9E75',
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Registrar vídeo"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setForm(false),
+    style: {
+      padding: '10px 15px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 9,
+      color: NB.mut,
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Fechar"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...lbl,
+      marginBottom: 10
+    }
+  }, "Postados em ", nomeMesAtual(), " (", doMes.length, ")"), doMes.length === 0 ? /*#__PURE__*/React.createElement(Vazio, null, "Nenhum vídeo registrado este mês.") : /*#__PURE__*/React.createElement(Cartao, {
+    pad: "0",
+    style: {
+      overflow: 'hidden'
+    }
+  }, doMes.map((v, idx) => /*#__PURE__*/React.createElement("div", {
+    key: v.id,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      padding: '12px 18px',
+      borderTop: idx ? '1px solid ' + NB.bdSoft : 'none',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 220px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: NB.txt
+    }
+  }, v.titulo), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: NB.mut2
+    }
+  }, nomeDe(v), " · ", fmtData(v.criadoEm), v.ideiaPropria ? ' · ideia dele(a)' : '')), v.linkPost && /*#__PURE__*/React.createElement("a", {
+    href: urlSegura(v.linkPost),
+    target: "_blank",
+    rel: "noopener noreferrer",
+    style: {
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: NB.azul,
+      textDecoration: 'none',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 5
+    }
+  }, "Ver post ", /*#__PURE__*/React.createElement(IExt, {
+    s: 11
+  })), excluirVideo && /*#__PURE__*/React.createElement("button", {
+    onClick: () => excluirVideo(v.id),
+    style: {
+      background: 'none',
+      border: 'none',
+      fontSize: 12,
+      color: NB.mut2,
+      textDecoration: 'underline'
+    }
+  }, "Remover")))));
+}
+
+/* ---------- Painel: ideias de vídeo ---------- */
+function IdeiasGestao() {
+  const {
+    ideias,
+    publicarIdeia,
+    atualizarIdeia,
+    excluirIdeia,
+    embaixadorPorUid
+  } = useApp();
+  const [titulo, setTitulo] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [produto, setProduto] = useState('Nibo (geral)');
+  const [erro, setErro] = useState('');
+  const publicadas = (ideias || []).filter(i => i.publica);
+  const sugeridas = (ideias || []).filter(i => !i.publica && i.origem === 'embaixador');
+  const publicar = async () => {
+    setErro('');
+    if (!titulo.trim()) return setErro('Escreve a ideia.');
+    const r = await publicarIdeia({
+      titulo: titulo.trim(),
+      descricao: descricao.trim(),
+      produto
+    });
+    if (r && r.ok === false) return setErro(r.erro);
+    setTitulo('');
+    setDescricao('');
+  };
+  const linha = (i, acoes) => /*#__PURE__*/React.createElement("div", {
+    key: i.id,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      padding: '12px 18px',
+      borderTop: '1px solid ' + NB.bdSoft,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: '1 1 240px',
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: NB.txt
+    }
+  }, i.titulo), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: NB.mut2
+    }
+  }, [i.produto, i.origem === 'embaixador' ? 'sugerida por ' + ((embaixadorPorUid(i.uid) || {}).nome || 'embaixador') : '', fmtData(i.criadoEm)].filter(Boolean).join(' · ')), i.descricao && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: NB.mut,
+      marginTop: 3
+    }
+  }, i.descricao)), acoes);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 30
+    }
+  }, /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Publicar ideia de vídeo",
+    sub: "Aparece pra todos os embaixadores na aba Roteiros, com o botão de montar roteiro."
+  }, /*#__PURE__*/React.createElement(Cartao, null, /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Ideia"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: titulo,
+    onChange: x => setTitulo(x.target.value),
+    placeholder: "Ex.: 3 sinais de que o escritório precisa de automação",
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
+      gap: '0 14px'
+    }
+  }, /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Detalhe (opcional)"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: descricao,
+    onChange: x => setDescricao(x.target.value),
+    style: {
+      ...inp,
+      padding: '10px 12px',
+      fontSize: 13.5
+    }
+  })), /*#__PURE__*/React.createElement(Campo, {
+    rotulo: "Produto"
+  }, /*#__PURE__*/React.createElement(Selecao, {
+    value: produto,
+    onChange: setProduto,
+    opcoes: Object.keys(PRODUTOS_ROTEIRO)
+  }))), erro && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12.5,
+      color: '#B4232A',
+      marginBottom: 10
+    }
+  }, erro), /*#__PURE__*/React.createElement("button", {
+    onClick: publicar,
+    style: {
+      padding: '10px 17px',
+      background: NB.navy1,
+      border: 'none',
+      borderRadius: 9,
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "Publicar ideia"))), /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Ideias sugeridas pelos embaixadores",
+    sub: "Publique as boas pra todo mundo ver."
+  }, sugeridas.length === 0 ? /*#__PURE__*/React.createElement(Vazio, null, "Nenhuma sugestão nova.") : /*#__PURE__*/React.createElement(Cartao, {
+    pad: "0",
+    style: {
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: -1
+    }
+  }, sugeridas.map(i => linha(i, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => atualizarIdeia(i.id, {
+      publica: true
+    }),
+    style: {
+      padding: '7px 12px',
+      background: NB.navy1,
+      border: 'none',
+      borderRadius: 8,
+      color: '#fff',
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, "Publicar pra todos"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => excluirIdeia(i.id),
+    style: {
+      padding: '7px 12px',
+      background: '#fff',
+      border: '1px solid ' + NB.bd,
+      borderRadius: 8,
+      color: NB.mut,
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, "Apagar"))))))), /*#__PURE__*/React.createElement(Secao, {
+    titulo: "Ideias publicadas"
+  }, publicadas.length === 0 ? /*#__PURE__*/React.createElement(Vazio, null, "Nenhuma ideia publicada ainda. Os embaixadores já veem os formatos padrão.") : /*#__PURE__*/React.createElement(Cartao, {
+    pad: "0",
+    style: {
+      overflow: 'hidden'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: -1
+    }
+  }, publicadas.map(i => linha(i, /*#__PURE__*/React.createElement("button", {
+    onClick: () => excluirIdeia(i.id),
+    style: {
+      background: 'none',
+      border: 'none',
+      fontSize: 12,
+      color: NB.mut2,
+      textDecoration: 'underline'
+    }
+  }, "Tirar")))))));
 }
 
 /* ======================================================================
@@ -7459,6 +8572,10 @@ function AppEmbaixador({
   const indicacoes = useColecao(() => db.collection('embaixadoresIndicacoes').where('uid', '==', uid), [uid]);
   const videos = useColecao(() => db.collection('embaixadoresVideos').where('uid', '==', uid), [uid]);
   const fotos = porData(useColecao(() => db.collection('embaixadoresFotos').where('uid', '==', uid), [uid]));
+  const ideiasPub = useColecao(() => db.collection('embaixadoresIdeias').where('publica', '==', true), [uid]);
+  const ideiasMinhas = useColecao(() => db.collection('embaixadoresIdeias').where('uid', '==', uid), [uid]);
+  const meusRoteiros = useColecao(() => db.collection('embaixadoresRoteiros').where('uid', '==', uid), [uid]);
+  const ideias = [...ideiasPub, ...ideiasMinhas.filter(i => !i.publica)];
   const respostas = {};
   respLista.forEach(r => {
     respostas[r.comunicadoId] = r;
@@ -7590,7 +8707,80 @@ function AppEmbaixador({
         });
       } catch (e) {}
     },
-    gerarRoteiroComIA: null
+    gerarRoteiroComIA: null,
+    ideias,
+    meusRoteiros,
+    registrarVideoPostado: async d => {
+      try {
+        await db.collection('embaixadoresVideos').add({
+          uid,
+          titulo: d.titulo,
+          linkPost: d.linkPost,
+          link: d.linkPost,
+          ideiaPropria: !!d.ideiaPropria,
+          status: 'postado',
+          origem: 'embaixador',
+          criadoEm: agoraISO()
+        });
+        return {
+          ok: true
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          erro: erroMsg(e)
+        };
+      }
+    },
+    sugerirIdeia: async d => {
+      try {
+        await db.collection('embaixadoresIdeias').add({
+          uid,
+          titulo: d.titulo,
+          descricao: d.descricao || '',
+          produto: d.produto || '',
+          origem: 'embaixador',
+          publica: false,
+          criadoEm: agoraISO()
+        });
+        return {
+          ok: true
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          erro: erroMsg(e)
+        };
+      }
+    },
+    salvarRoteiro: async d => {
+      try {
+        await db.collection('embaixadoresRoteiros').add({
+          uid,
+          produto: d.produto || '',
+          formato: d.formato || '',
+          campanha: d.campanha || '',
+          gancho: (d.gancho || '').slice(0, 300),
+          texto: (d.texto || '').slice(0, 20000),
+          criadoEm: agoraISO()
+        });
+        return {
+          ok: true
+        };
+      } catch (e) {
+        alert(erroMsg(e));
+        return {
+          ok: false
+        };
+      }
+    },
+    excluirRoteiro: async id => {
+      try {
+        await db.collection('embaixadoresRoteiros').doc(id).delete();
+      } catch (e) {
+        alert(erroMsg(e));
+      }
+    }
   };
   const primeiraVez = !portal.fotoPerfil && !portal.fotoPulada;
   return /*#__PURE__*/React.createElement(Ctx.Provider, {
@@ -7608,6 +8798,7 @@ function AppTime({
   const indicacoes = useColecao(() => db.collection('embaixadoresIndicacoes'), []);
   const videos = useColecao(() => db.collection('embaixadoresVideos'), []);
   const cadastros = porData(useColecao(() => db.collection('embaixadoresCadastroPrivado'), []));
+  const ideias = porData(useColecao(() => db.collection('embaixadoresIdeias'), []));
   const porUid = {};
   embaixadores.forEach(e => {
     if (e.uid) porUid[e.uid] = e;
@@ -7674,6 +8865,72 @@ function AppTime({
     indicacoes,
     videos,
     cadastros,
+    ideias,
+    registrarVideoAprovado: async d => {
+      try {
+        await db.collection('embaixadoresVideos').add({
+          uid: d.uid || '',
+          embaixadorId: d.embaixadorId,
+          titulo: d.titulo,
+          ideiaPropria: !!d.ideiaPropria,
+          status: 'aprovado',
+          origem: 'whatsapp',
+          link: '',
+          criadoEm: agoraISO(),
+          validadoPor: user.email
+        });
+        return {
+          ok: true
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          erro: erroMsg(e)
+        };
+      }
+    },
+    excluirVideo: async id => {
+      try {
+        await db.collection('embaixadoresVideos').doc(id).delete();
+      } catch (e) {
+        alert(erroMsg(e));
+      }
+    },
+    publicarIdeia: async d => {
+      try {
+        await db.collection('embaixadoresIdeias').add({
+          titulo: d.titulo,
+          descricao: d.descricao || '',
+          produto: d.produto || '',
+          origem: 'time',
+          publica: true,
+          autor: user.email,
+          criadoEm: agoraISO()
+        });
+        return {
+          ok: true
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          erro: erroMsg(e)
+        };
+      }
+    },
+    atualizarIdeia: async (id, patch) => {
+      try {
+        await db.collection('embaixadoresIdeias').doc(id).update(patch);
+      } catch (e) {
+        alert(erroMsg(e));
+      }
+    },
+    excluirIdeia: async id => {
+      try {
+        await db.collection('embaixadoresIdeias').doc(id).delete();
+      } catch (e) {
+        alert(erroMsg(e));
+      }
+    },
     embaixadorPorUid: uid => porUid[uid] || null,
     publicarComunicado: async c => {
       const doc = {
@@ -7834,7 +9091,8 @@ function AppTime({
   if (ePrevia) return /*#__PURE__*/React.createElement(PreviaEmbaixador, {
     e: ePrevia,
     dados: valor,
-    onSair: () => setPrevia(null)
+    onSair: () => setPrevia(null),
+    onTrocar: setPrevia
   });
   return /*#__PURE__*/React.createElement(Ctx.Provider, {
     value: valor
